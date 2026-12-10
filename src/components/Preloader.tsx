@@ -68,7 +68,8 @@ export default function Preloader() {
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     if (navigation?.type === "reload") {
       const currentPath = window.location.pathname;
-      const home = currentPath === "/admin" || currentPath.startsWith("/admin/") ? "/admin" : currentPath === "/en" || currentPath.startsWith("/en/") ? "/en" : "/tr";
+      const isAdminPath = currentPath === "/admin" || currentPath.startsWith("/admin/");
+      const home = isAdminPath ? currentPath : currentPath === "/en" || currentPath.startsWith("/en/") ? "/en" : "/tr";
       if (currentPath !== home || window.location.search || window.location.hash) {
         window.location.replace(home);
         return;

@@ -36,14 +36,7 @@ export default function AdminEditor({ editing, title, back, children, compact = 
     element?.showModal();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!busyRef.current && !dirtyRef.current && !jobsRef.current) return;
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", beforeUnload);
     return () => {
-      window.removeEventListener("beforeunload", beforeUnload);
       element?.close();
       document.body.style.overflow = overflow;
     };
