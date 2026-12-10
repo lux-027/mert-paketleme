@@ -596,7 +596,9 @@ test('product description field offers the smart formatter', () => {
   const area = elements(tree).find((node) => node.type === 'textarea');
   assert.equal(area.props.name, 'description');
   assert.equal(area.props.defaultValue, 'eski metin');
-  assert(elements(tree).some((node) => node.type === 'button' && node.props.children === 'AI ile düzenle'));
+  const button = elements(tree).find((node) => node.type === 'button');
+  const labels = Array.isArray(button.props.children) ? button.props.children : [button.props.children];
+  assert(labels.includes('AI ile düzenle'));
 });
 
 test('site confirmations render an in-app dialog instead of browser alerts', () => {

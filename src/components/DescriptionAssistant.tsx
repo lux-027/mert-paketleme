@@ -53,8 +53,9 @@ export default function DescriptionAssistant({ defaultValue = "" }: { defaultVal
           type="button"
           onClick={improve}
           disabled={busy}
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-[11px] font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-zinc-800 hover:shadow-md disabled:cursor-wait disabled:opacity-50 disabled:hover:translate-y-0"
         >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 text-amber-300"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" /></svg>
           {busy ? "Düzenleniyor…" : "AI ile düzenle"}
         </button>
       </div>
