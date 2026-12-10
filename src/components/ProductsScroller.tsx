@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Product } from "@/lib/types";
-import { ProductCard } from "./Cards";
+import { CompactProductCard } from "./Cards";
 
 export default function ProductsScroller({
   products,
@@ -53,11 +53,11 @@ export default function ProductsScroller({
 
       <div
         ref={ref}
-        className="grid grid-rows-2 grid-flow-col gap-5 overflow-x-auto pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden auto-cols-[48%] sm:auto-cols-[calc(50%-10px)] lg:auto-cols-[calc(25%-15px)] snap-x snap-mandatory"
+        className="grid grid-rows-2 grid-flow-col gap-3 sm:gap-5 overflow-x-auto pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden auto-cols-[84%] sm:auto-cols-[calc(50%-10px)] lg:auto-cols-[calc(25%-15px)] snap-x snap-mandatory"
       >
         {products.map((p) => (
           <div key={p.id} data-col className="snap-start">
-            <ProductCard product={p} locale={locale} cta={cta} />
+            <CompactProductCard product={p} locale={locale} cta={cta} />
           </div>
         ))}
       </div>

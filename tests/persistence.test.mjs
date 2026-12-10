@@ -395,7 +395,7 @@ test('category form contains only a name and square photo picker', async () => {
 
 async function adminProductPage(query, categories = [{ id: 'c1', name: 'Machines' }], products) {
   const product = { id: 'p1', name: 'Packing machine', slug: 'packing-machine', categoryId: 'c1', description: 'Product details', image: '/machine.jpg', images: ['/detail.jpg'], video: '/movie.mp4' };
-  const page = load('src/app/admin/products/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/image': 'image', '@/components/AdminEditor': 'editor', '@/components/AdminForm': 'admin-form', '@/components/ProductMediaFields': 'media-fields', '@/components/CategoryPicker': 'category-picker', '@/components/ProductCategoryFilter': 'category-filter', '@/components/ProductGalleryFields': 'gallery-fields', '@/components/ProductGallery': 'product-gallery', '@/lib/cloudinary': { cloudinaryConfigured: () => true }, '@/lib/store': { getCategories: async () => categories, getProducts: async () => products ?? [product] }, '../actions': {} });
+  const page = load('src/app/admin/products/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/image': 'image', '@/components/AdminEditor': 'editor', '@/components/AdminForm': 'admin-form', '@/components/ProductMediaFields': 'media-fields', '@/components/CategoryPicker': 'category-picker', '@/components/ProductCategoryFilter': 'category-filter', '@/components/ProductGalleryFields': 'gallery-fields', '@/components/ProductGallery': 'product-gallery', '@/components/DescriptionAssistant': 'description-assistant', '@/lib/cloudinary': { cloudinaryConfigured: () => true }, '@/lib/store': { getCategories: async () => categories, getProducts: async () => products ?? [product] }, '../actions': {} });
   return page.default({ searchParams: Promise.resolve(query) });
 }
 
@@ -489,6 +489,28 @@ test('horizontal public product cards keep the full machine visible and include 
   assert(elements(tree).some((node) => node.props?.children === 'Machine summary'));
 });
 
+test('all products use compact mobile cards in the scroller', () => {
+  const h = hooks();
+  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link' });
+  const card = cards.CompactProductCard({ product: { name: 'Machine', slug: 'machine', image: '/machine.jpg' }, locale: 'tr', cta: 'İncele' });
+  assert.match(card.props.className, /items-center/);
+  assert.match(elements(card).find((node) => node.type === 'img').props.className, /object-contain/);
+
+  const scroller = load('src/components/ProductsScroller.tsx', { react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx }, './Cards': { CompactProductCard: 'compact-product-card' } });
+  const tree = h.render(scroller.default, { products: [{ id: 'p1', name: 'Machine', slug: 'machine' }], locale: 'tr', cta: 'İncele' });
+  const grid = elements(tree).find((node) => node.props?.className?.includes('grid-flow-col'));
+  assert.match(grid.props.className, /auto-cols-\[84%\]/);
+  assert(elements(tree).some((node) => node.type === 'compact-product-card'));
+});
+
+test('the preloader is part of the initial render instead of flashing page content', () => {
+  const h = hooks();
+  const preloader = load('src/components/Preloader.tsx', { react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/navigation': { usePathname: () => '/tr' }, 'next/font/google': { Rajdhani: () => ({ className: 'font' }) } });
+  const tree = h.render(preloader.default, {});
+  assert.ok(tree);
+  assert.match(tree.props.className, /fixed inset-0/);
+});
+
 test('compact category cards reduce only the recommendation image ratio', () => {
   const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link' });
   const props = { category: { name: 'Machines', slug: 'machines', image: '/category.jpg' }, locale: 'tr' };
@@ -512,4 +534,65 @@ test('category photo-only edits preserve existing English translations', async (
   const data = new FormData(); data.set('id', '1'); data.set('name', 'Makine');
   const result = await actions.saveCategoryAction(data);
   assert.equal(result.error, undefined); assert.equal(saved.nameEn, 'Machine'); assert.equal(saved.image, '/old.jpg');
+});
+
+test('description assistant formats WhatsApp-style text into the fixed template', () => {
+  const assistant = load('src/lib/description-assistant.ts', { './i18n': { site: { name: 'Mert Paketleme Makinaları', phone: '+90 530 168 57 27' } } });
+  const raw = [
+    '⚙️ Mert Paketleme - Tam Otomatik Bakliyat Dolum & Paketleme Makinası',
+    '• Kapasite Seçenekleri: 50g - 500g / 500g - 5.000g arası dolum aralığı',
+    '• Yüksek Hız: Gramaja göre saatte 500 - 1.000 arası paket çıkışı',
+    '• Hijyenik & Kolay Kullanım: Gıda uyumlu üretim ve dokunmatik ekran kontrolü',
+    '• Örnek Ürünler: Bakliyat ve benzeri ürünler',
+    '• Güvence: 2 Yıl parça kırılma garantisi',
+    '📞 Daha fazlası ve bilgi için: 0530 168 57 27',
+    '📍 Mert Paketleme Makinaları',
+  ].join('\n');
+  const result = assistant.formatDescription({ name: 'Tam Otomatik Bakliyat Dolum & Paketleme Makinası', text: raw });
+  assert.match(result, /Kapasite: 50g/);
+  assert.match(result, /Performans: Gramaja göre/);
+  assert.match(result, /Hijyen & Kontrol: Gıda uyumlu/);
+  assert.match(result, /Uygun Ürünler: Bakliyat/);
+  assert.match(result, /Garanti: 2 Yıl/);
+  assert.ok(result.endsWith('Mert Paketleme Makinaları\n+90 530 168 57 27'));
+  assert.equal(result.includes('0530 168'), false);
+  assert.ok(result.length < 900);
+});
+
+test('AI description output is normalized to bullets and the fixed footer', () => {
+  const assistant = load('src/lib/description-assistant.ts', { './i18n': { site: { name: 'Mert Paketleme Makinaları', phone: '+90 530 168 57 27' } } });
+  const ai = 'Giriş cümlesi burada.\n• Kapasite: 1-5 kg\n• Garanti: 2 yıl\nMert Paketleme Makinaları\n+90 530 168 57 27';
+  const result = assistant.finalizeAIText(ai);
+  assert.ok(result.endsWith('Mert Paketleme Makinaları\n+90 530 168 57 27'));
+  assert.match(result, /• Kapasite: 1-5 kg/);
+  assert.equal(assistant.finalizeAIText('sadece düz metin, madde yok'), null);
+});
+
+test('description API requires admin and falls back to local formatting without AI keys', async () => {
+  let email = 'denied@example.test';
+  const assistant = load('src/lib/description-assistant.ts', { './i18n': { site: { name: 'Mert Paketleme Makinaları', phone: '+90 530 168 57 27' } } });
+  const route = load('src/app/api/admin/description/route.ts', {
+    'next/server': { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
+    '@/auth': { auth: async () => ({ user: { email } }), ALLOWED_EMAILS: ['allowed@example.test'] },
+    '@/lib/description-assistant': assistant,
+    '@/lib/types': types,
+  });
+  const request = () => new Request('https://site.example.test/api/admin/description', { method: 'POST', headers: { origin: 'https://site.example.test', 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Dolum Makinası', category: 'Dolum', text: '• Kapasite: 1-5 kg\n📞 0530 168 57 27' }) });
+  assert.equal((await route.POST(request())).status, 403);
+  email = 'allowed@example.test';
+  const ok = await route.POST(request());
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.mode, 'format');
+  assert.match(ok.body.description, /• Kapasite: 1-5 kg/);
+  assert.ok(ok.body.description.endsWith('+90 530 168 57 27'));
+});
+
+test('product description field offers the smart formatter', () => {
+  const rig = hooks();
+  const component = load('src/components/DescriptionAssistant.tsx', { react: rig.react, 'react/jsx-runtime': { jsx, jsxs: jsx } });
+  const tree = rig.render(component.default, { defaultValue: 'eski metin' });
+  const area = elements(tree).find((node) => node.type === 'textarea');
+  assert.equal(area.props.name, 'description');
+  assert.equal(area.props.defaultValue, 'eski metin');
+  assert(elements(tree).some((node) => node.type === 'button' && node.props.children === 'AI ile düzenle'));
 });

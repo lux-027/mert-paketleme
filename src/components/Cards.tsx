@@ -75,3 +75,30 @@ export function ProductCard({ product, locale, cta, horizontal = false }: { prod
     </Link>
   );
 }
+
+export function CompactProductCard({ product, locale, cta }: { product: Product; locale: string; cta: string }) {
+  const name = locale === "en" && product.nameEn ? product.nameEn : product.name;
+  return (
+    <Link
+      href={`/${locale}/urun/${product.slug}`}
+      className="group flex w-full min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2 transition-all hover:border-zinc-300 hover:shadow-md"
+    >
+      <div className="relative flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-100 bg-zinc-50 sm:h-20 sm:w-24">
+        {product.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={product.image} alt={name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/m-mark.png" alt="" className="h-8 w-8 object-contain opacity-15" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        {product.featured && <span className="mb-1 inline-block rounded-full bg-zinc-950 px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white">{locale === "en" ? "BEST SELLER" : "ÇOK SATAN"}</span>}
+        <div className="line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-950 group-hover:underline underline-offset-4 sm:text-sm sm:leading-5">{name}</div>
+        <div className="mt-1 flex items-center gap-1 text-[11px] text-zinc-400 sm:text-xs">
+          {cta} <span className="group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </div>
+    </Link>
+  );
+}

@@ -6,25 +6,14 @@ import { useEffect, useState } from "react";
 export default function ProductionBanner({ locale }: { locale: string }) {
   const en = locale === "en";
   const [active, setActive] = useState(0);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const onReady = () => setReady(true);
-    if (document.documentElement.dataset.introReady === "true") {
-      const timer = setTimeout(onReady, 0);
-      return () => clearTimeout(timer);
-    }
-    window.addEventListener("intro-ready", onReady);
-    return () => window.removeEventListener("intro-ready", onReady);
-  }, []);
-
-  useEffect(() => {
-    if (!ready || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (!document.hidden) setActive((current) => (current + 1) % 4);
     }, 5000);
     return () => clearInterval(timer);
-  }, [ready]);
+  }, []);
 
   return (
     <div className="relative isolate min-w-0 w-full py-2">

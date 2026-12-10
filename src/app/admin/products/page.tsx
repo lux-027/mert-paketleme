@@ -6,6 +6,7 @@ import CategoryPicker from "@/components/CategoryPicker";
 import ProductCategoryFilter from "@/components/ProductCategoryFilter";
 import ProductGalleryFields from "@/components/ProductGalleryFields";
 import ProductGallery from "@/components/ProductGallery";
+import DescriptionAssistant from "@/components/DescriptionAssistant";
 import { getCategories, getProducts } from "@/lib/store";
 import AdminForm from "@/components/AdminForm";
 import { cloudinaryConfigured } from "@/lib/cloudinary";
@@ -52,15 +53,7 @@ export default async function ProductsAdmin({
           <input name="name" required defaultValue={editing?.name ?? ""} className={input} />
         </div>
         <CategoryPicker categories={categories} defaultValue={editing?.categoryId ?? selectedCategory?.id ?? ""} />
-        <div className="sm:col-span-2 lg:col-span-3">
-          <label className="text-xs text-zinc-500">Açıklama</label>
-          <textarea
-            name="description"
-            rows={2}
-            defaultValue={editing?.description ?? ""}
-            className={input}
-          />
-        </div>
+        <DescriptionAssistant defaultValue={editing?.description ?? ""} />
         <ProductMediaFields uploadsEnabled={cloudinaryConfigured()} existingImage={editing?.image ?? ""} defaultFeatured={editing?.featured ?? false} defaultCategoryId={editing?.categoryId ?? selectedCategory?.id ?? ""} productId={editing?.id} featuredProducts={allProducts.filter((product) => product.featured).map(({ id, name, categoryId, image }) => ({ id, name, categoryId, image }))} />
         <ProductGalleryFields images={editing?.images} video={editing?.video} uploadsEnabled={cloudinaryConfigured()} />
       </AdminForm>

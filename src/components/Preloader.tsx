@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Rajdhani } from "next/font/google";
 
 const brandFont = Rajdhani({ subsets: ["latin", "latin-ext"], weight: "600", display: "swap" });
@@ -49,11 +50,12 @@ const tipsEN = [
 ];
 
 export default function Preloader() {
+  const pathname = usePathname();
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState("");
   const [hiding, setHiding] = useState(false);
-  const [gone, setGone] = useState(true);
-  const [admin, setAdmin] = useState(false);
+  const [gone, setGone] = useState(false);
 
   useEffect(() => {
     const scrollRestoration = window.history.scrollRestoration;
@@ -65,9 +67,9 @@ export default function Preloader() {
     };
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     if (navigation?.type === "reload") {
-      const pathname = window.location.pathname;
-      const home = pathname === "/admin" || pathname.startsWith("/admin/") ? "/admin" : pathname === "/en" || pathname.startsWith("/en/") ? "/en" : "/tr";
-      if (pathname !== home || window.location.search || window.location.hash) {
+      const currentPath = window.location.pathname;
+      const home = currentPath === "/admin" || currentPath.startsWith("/admin/") ? "/admin" : currentPath === "/en" || currentPath.startsWith("/en/") ? "/en" : "/tr";
+      if (currentPath !== home || window.location.search || window.location.hash) {
         window.location.replace(home);
         return;
       }
@@ -79,10 +81,9 @@ export default function Preloader() {
       const ready = setTimeout(finish, 0);
       return () => clearTimeout(ready);
     }
-    const pathname = window.location.pathname;
-    const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
-    const duration = isAdminPath ? ADMIN_DURATION : MIN_DURATION;
-    const start = setTimeout(() => { setAdmin(isAdminPath); setGone(false); }, 0);
+    const currentPath = window.location.pathname;
+    const adminPath = currentPath === "/admin" || currentPath.startsWith("/admin/");
+    const duration = adminPath ? ADMIN_DURATION : MIN_DURATION;
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) finish();
     };
@@ -94,9 +95,9 @@ export default function Preloader() {
     }, stepMs);
 
     const isEnPath = window.location.pathname.startsWith("/en");
-    const tips = isAdminPath ? adminTips : isEnPath ? tipsEN : tipsTR;
+    const tips = adminPath ? adminTips : isEnPath ? tipsEN : tipsTR;
     const order = tips.map((_, i) => i);
-    if (!isAdminPath) {
+    if (!adminPath) {
       for (let i = order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
@@ -108,13 +109,12 @@ export default function Preloader() {
       cursor++;
     };
     const initialTip = setTimeout(showTip, 0);
-    const tipIv = setInterval(showTip, isAdminPath ? 800 : TIP_INTERVAL);
+    const tipIv = setInterval(showTip, adminPath ? 800 : TIP_INTERVAL);
     const t1 = setTimeout(() => setHiding(true), duration);
     const t2 = setTimeout(finish, duration + 700);
 
     return () => {
       window.history.scrollRestoration = scrollRestoration;
-      clearTimeout(start);
       window.removeEventListener("pageshow", onPageShow);
       clearInterval(iv);
       clearInterval(tipIv);
@@ -126,7 +126,7 @@ export default function Preloader() {
 
   if (gone) return null;
 
-  if (admin) return (
+  if (isAdminPath) return (
     <div className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,#1c2533_0%,#09090b_65%)] px-5 text-white transition-opacity duration-700 motion-reduce:transition-none ${hiding ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.035] bg-[linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] bg-[size:48px_48px]" />
       <div aria-hidden="true" className="pointer-events-none absolute h-72 w-72 rounded-full bg-slate-500/10 blur-3xl" />
