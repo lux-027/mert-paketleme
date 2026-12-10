@@ -34,7 +34,7 @@ function hooks(context = null) {
   return { react, render(component, props) { cursor = 0; return component(props); } };
 }
 function clients(react, extra = {}) {
-  return { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'react-dom': { createPortal: (node, target) => ({ node, target }) }, 'next/navigation': { useRouter: () => ({ push() {}, replace() {}, refresh() {} }) }, 'next/image': 'img', './AdminEditorState': { AdminEditorState: editorContext }, './UploadStatus': 'upload-status', ...extra };
+  return { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'react-dom': { createPortal: (node, target) => ({ node, target }) }, 'next/navigation': { useRouter: () => ({ push() {}, replace() {}, refresh() {} }) }, 'next/image': 'img', './AdminEditorState': { AdminEditorState: editorContext }, './UploadStatus': 'upload-status', './SiteConfirm': { siteConfirm: async () => true }, ...extra };
 }
 const secrets = { CLOUDINARY_CLOUD_NAME: 'test-cloud', CLOUDINARY_API_KEY: '123456', CLOUDINARY_API_SECRET: 'test-secret-not-a-real-key' };
 const publicId = 'mert-paketleme/image/11111111-2222-3333-4444-555555555555';
@@ -247,11 +247,11 @@ test('form editor never dismisses on a backdrop click', () => {
   assert.equal(navigations, 0);
 });
 
-test('editor guards close and Escape while processing, and confirms dirty dismissal', () => {
+test('editor guards close and Escape while processing, and confirms dirty dismissal', async () => {
   let navigations = 0;
   let consent = false;
   const rig = hooks();
-  const editor = load('src/components/AdminEditor.tsx', clients(rig.react, { 'next/navigation': { useRouter: () => ({ push() { navigations++; } }) } }), { window: { confirm: () => consent } });
+  const editor = load('src/components/AdminEditor.tsx', clients(rig.react, { 'next/navigation': { useRouter: () => ({ push() { navigations++; } }) }, './SiteConfirm': { siteConfirm: async () => consent } }));
   const tree = rig.render(editor.default, { editing: true, title: 'Product', back: '/admin', children: 'form', formFooter: true });
   const state = tree.props.value;
   const dialog = elements(tree).find((node) => node.type === 'dialog');
@@ -259,8 +259,10 @@ test('editor guards close and Escape while processing, and confirms dirty dismis
   state.setBusy(false);
   const finish = state.beginPhotoTask(); dialog.props.onCancel({ preventDefault() {} }); finish(); finish();
   state.markDirty(); dialog.props.onCancel({ preventDefault() {} });
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(navigations, 0);
   consent = true; dialog.props.onCancel({ preventDefault() {} });
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(navigations, 1);
 });
 
@@ -595,4 +597,13 @@ test('product description field offers the smart formatter', () => {
   assert.equal(area.props.name, 'description');
   assert.equal(area.props.defaultValue, 'eski metin');
   assert(elements(tree).some((node) => node.type === 'button' && node.props.children === 'AI ile düzenle'));
+});
+
+test('site confirmations render an in-app dialog instead of browser alerts', () => {
+  const rig = hooks();
+  const component = load('src/components/SiteConfirm.tsx', { react: rig.react, 'react/jsx-runtime': { jsx, jsxs: jsx } });
+  const tree = rig.render(component.default, {});
+  const dialog = elements(tree).find((node) => node.type === 'dialog');
+  assert.equal(dialog.props['aria-label'], 'Onay gerekli');
+  assert(elements(tree).some((node) => node.type === 'button' && node.props.children === 'Onayla'));
 });

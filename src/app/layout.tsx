@@ -14,6 +14,11 @@ export default function RootLayout({
   return (
     <html lang="tr">
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){history.scrollRestoration='manual';scrollTo(0,0);}}catch(e){}",
+          }}
+        />
         <Preloader />
         {children}
       </body>

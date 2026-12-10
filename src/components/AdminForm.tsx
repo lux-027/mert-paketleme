@@ -8,6 +8,7 @@ import type { UploadProgress } from "@/lib/media-upload";
 import type { ActionResult } from "@/lib/types";
 import { AdminEditorState } from "./AdminEditorState";
 import UploadStatus from "./UploadStatus";
+import { siteConfirm } from "./SiteConfirm";
 
 export default function AdminForm({ action, children, className, id, confirmMessage, submitLabel, submitDisabled = false }: { action: (data: FormData) => Promise<ActionResult>; children: React.ReactNode; className?: string; id?: string; confirmMessage?: string; submitLabel?: string; submitDisabled?: boolean }) {
   const editor = useContext(AdminEditorState);
@@ -29,7 +30,7 @@ export default function AdminForm({ action, children, className, id, confirmMess
   const cancel = () => { if (progressRef.current.stage !== "saving" && progressRef.current.stage !== "complete") controller.current?.abort(); };
   return <form id={formId} method="post" className={className} aria-busy={pending || preparing} onSubmit={async (event) => {
     event.preventDefault();
-    if (inFlight.current || preparing || submitDisabled || (confirmMessage && !window.confirm(confirmMessage))) return;
+    if (inFlight.current || preparing || submitDisabled || (confirmMessage && !(await siteConfirm(confirmMessage)))) return;
     const data = new FormData(event.currentTarget);
     const activeController = new AbortController();
     controller.current = activeController;

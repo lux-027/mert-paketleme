@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import PhotoPicker from "./PhotoPicker";
+import { siteConfirm } from "./SiteConfirm";
 
 type FeaturedProduct = { id: string; name: string; categoryId: string; image?: string };
 
 export default function ProductMediaFields({ existingImage, defaultFeatured, defaultCategoryId, productId, featuredProducts, uploadsEnabled = true }: { existingImage: string; defaultFeatured: boolean; defaultCategoryId: string; productId?: string; featuredProducts: FeaturedProduct[]; uploadsEnabled?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
+  const approvedFeatured = useRef("");
   const [preview, setPreview] = useState(existingImage);
   const [featured, setFeatured] = useState(defaultFeatured);
   const [categoryId, setCategoryId] = useState(defaultCategoryId);
@@ -23,12 +25,17 @@ export default function ProductMediaFields({ existingImage, defaultFeatured, def
       const confirmation = form.elements.namedItem("confirmedFeaturedId") as HTMLInputElement;
       confirmation.value = "";
       if (data.get("featured") !== "on" || !current) return;
-      if (!window.confirm(`Bu kategoride “${current.name}” öne çıkıyor. Bu ürün onun yerini alsın mı? Eski ürün silinmeyecek, yalnızca öne çıkarılması kaldırılacak.`)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+      if (approvedFeatured.current === current.id) {
+        confirmation.value = current.id;
         return;
       }
-      confirmation.value = current.id;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void siteConfirm(`Bu kategoride “${current.name}” öne çıkıyor. Bu ürün onun yerini alsın mı? Eski ürün silinmeyecek, yalnızca öne çıkarılması kaldırılacak.`).then((ok) => {
+        if (!ok) return;
+        approvedFeatured.current = current.id;
+        form.requestSubmit();
+      });
     };
     form.addEventListener("change", onChange);
     form.addEventListener("submit", onSubmit, true);

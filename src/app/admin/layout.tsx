@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
 import AdminNavigation from "@/components/AdminNavigation";
+import SiteConfirm from "@/components/SiteConfirm";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
@@ -38,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <main className="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">{children}</main>
+      <SiteConfirm />
     </div>
   );
 }

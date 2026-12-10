@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminEditorState } from "./AdminEditorState";
+import { siteConfirm } from "./SiteConfirm";
 
 export default function AdminEditor({ editing, title, back, children, compact = false, formFooter = false, wide = false }: { editing: boolean; title: string; back: string; children: React.ReactNode; compact?: boolean; formFooter?: boolean; wide?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -50,7 +51,12 @@ export default function AdminEditor({ editing, title, back, children, compact = 
   if (!editing) return <>{children}</>;
   const close = () => {
     if (busyRef.current || jobsRef.current > 0) return;
-    if (formFooter && dirtyRef.current && !window.confirm("Kaydedilmemiş bilgiler var. Pencereyi kapatmak istiyor musunuz?")) return;
+    if (formFooter && dirtyRef.current) {
+      void siteConfirm("Kaydedilmemiş bilgiler var. Pencereyi kapatmak istiyor musunuz?").then((ok) => {
+        if (ok) router.push(back, { scroll: false });
+      });
+      return;
+    }
     router.push(back, { scroll: false });
   };
   return (
