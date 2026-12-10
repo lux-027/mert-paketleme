@@ -8,11 +8,10 @@ export default function ProductionBanner({ locale }: { locale: string }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       if (!document.hidden) setActive((current) => (current + 1) % 4);
     }, 5000);
-    return () => clearInterval(timer);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
