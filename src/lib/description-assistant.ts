@@ -9,13 +9,13 @@ export type AssistantInput = {
 const contactPattern = /(telefon|tel\.?|whatsapp|e-?posta|e-mail|@|www\.|https?:|daha fazla|bilgi için|ulaşın|adres|konum)/i;
 const phonePattern = /(?:\+\d{1,3}[\s-]?)?(?:\(\d{2,4}\)|\d{3,4})[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/;
 const bulletPattern = /^\s*(?:[•▪◦·*\-–—]|\d{1,2}[.)])\s*/u;
-const FOOTER = `${site.name}\n${site.phone}`;
+const emojiPattern = /^\p{Extended_Pictographic}/u;
+const FOOTER = `📍 ${site.name}\n📞 ${site.phone}`;
 const MAX_BULLETS = 6;
 const MAX_INTRO = 260;
 
-function cleanLine(line: string) {
-  return line
-    .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
+function cleanLine(line: string, keepEmoji = false) {
+  return (keepEmoji ? line : line.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, ""))
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -48,7 +48,8 @@ function isTitleLine(line: string, name?: string) {
 }
 
 function compose(intro: string, bullets: string[]) {
-  const parts = [intro];
+  const lead = emojiPattern.test(intro) ? intro : `⚙️ ${intro}`;
+  const parts = [lead];
   if (bullets.length) parts.push(bullets.map((item) => `• ${item}`).join("\n"));
   parts.push(FOOTER);
   return parts.join("\n\n");
@@ -88,7 +89,7 @@ export function finalizeAIText(raw: string): string | null {
   const bullets: string[] = [];
   let inBullets = false;
   for (const rawLine of cleaned.split(/\r?\n/)) {
-    const line = cleanLine(rawLine);
+    const line = cleanLine(rawLine, true);
     if (!line) continue;
     if (contactPattern.test(line) || phonePattern.test(line) || isTitleLine(line)) continue;
     if (bulletPattern.test(line)) {

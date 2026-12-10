@@ -556,7 +556,8 @@ test('description assistant formats WhatsApp-style text into the fixed template'
   assert.match(result, /Hijyen & Kontrol: Gıda uyumlu/);
   assert.match(result, /Uygun Ürünler: Bakliyat/);
   assert.match(result, /Garanti: 2 Yıl/);
-  assert.ok(result.endsWith('Mert Paketleme Makinaları\n+90 530 168 57 27'));
+  assert.ok(result.endsWith('📍 Mert Paketleme Makinaları\n📞 +90 530 168 57 27'));
+  assert.match(result, /^⚙️ /);
   assert.equal(result.includes('0530 168'), false);
   assert.ok(result.length < 900);
 });
@@ -565,7 +566,7 @@ test('AI description output is normalized to bullets and the fixed footer', () =
   const assistant = load('src/lib/description-assistant.ts', { './i18n': { site: { name: 'Mert Paketleme Makinaları', phone: '+90 530 168 57 27' } } });
   const ai = 'Giriş cümlesi burada.\n• Kapasite: 1-5 kg\n• Garanti: 2 yıl\nMert Paketleme Makinaları\n+90 530 168 57 27';
   const result = assistant.finalizeAIText(ai);
-  assert.ok(result.endsWith('Mert Paketleme Makinaları\n+90 530 168 57 27'));
+  assert.ok(result.endsWith('📍 Mert Paketleme Makinaları\n📞 +90 530 168 57 27'));
   assert.match(result, /• Kapasite: 1-5 kg/);
   assert.equal(assistant.finalizeAIText('sadece düz metin, madde yok'), null);
 });
@@ -586,7 +587,7 @@ test('description API requires admin and falls back to local formatting without 
   assert.equal(ok.status, 200);
   assert.equal(ok.body.mode, 'format');
   assert.match(ok.body.description, /• Kapasite: 1-5 kg/);
-  assert.ok(ok.body.description.endsWith('+90 530 168 57 27'));
+  assert.ok(ok.body.description.endsWith('📞 +90 530 168 57 27'));
 });
 
 test('product description field offers the smart formatter', () => {

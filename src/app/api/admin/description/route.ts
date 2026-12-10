@@ -12,20 +12,13 @@ function json(body: object, status = 200) {
 const SYSTEM_PROMPT = `Sen bir B2B kurumsal web sitesi için ürün açıklaması düzenliyorsun. Ham metni SADECE verilen bilgilere dayanarak yeniden yaz.
 
 Kurallar:
-- Türkçe, sade, profesyonel ve kısa olsun.
-- En fazla 6 madde; her madde tek satır, "•" işaretiyle.
+- Türkçe; yazım, noktalama ve kelime dizilişindeki hataları düzelt, profesyonel ve akıcı olsun.
+- Giriş 1-2 cümle; başına ürüne uygun tek bir emoji koy (örn. ⚙️ 🏭 📦 🥤).
+- En fazla 6 madde; her madde tek satır, "•" işaretiyle; maddelerde emoji kullanma.
 - Kategoriye göre işlevi doğru yorumla: makine sadece dolum, paketleme, etiket baskı, karıştırma veya taşıma yapıyor olabilir. Gıda ifadesini yalnızca metinde gıda geçtiğinde kullan; plastik/ambalaj ürünleri için genelleştir.
 - Uydurma teknik özellik, kapasite, fiyat, süre veya garanti ekleme; metinde olmayan bilgiyi çıkarım yapma.
-- Telefon, e-posta, adres, WhatsApp ve iletişim notlarını açıklamaya alma.
-- Çıktı tam olarak şu düzende olsun, başka hiçbir şey ekleme:
-
-{kısa giriş cümlesi 1-2 cümle}
-
-• madde
-• madde
-
-Mert Paketleme Makinaları
-+90 530 168 57 27`;
+- Telefon, e-posta, adres, WhatsApp, firma adı ve iletişim notlarını alma; firma adı ve telefon zaten eklenecek.
+- Çıktı yalnızca giriş cümlesi ve maddeler olsun; markdown, başlık, açıklama, tırnak kullanma.`;
 
 async function generateWithGemini(input: { name: string; category: string; text: string }) {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
