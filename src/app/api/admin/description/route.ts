@@ -30,17 +30,18 @@ Mert Paketleme Makinaları
 async function generateWithGemini(input: { name: string; category: string; text: string }) {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) return null;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const prompt = `${SYSTEM_PROMPT}\n\nÜrün adı: ${input.name || "-"}\nKategori: ${input.category || "-"}\nHam metin:\n${input.text}`;
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 700 } }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 1200 } }),
     signal: AbortSignal.timeout(25000),
   });
   if (!response.ok) throw new Error(`AI servisi yanıt vermedi (${response.status}).`);
   const data = await response.json();
-  const text = data?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("") || "";
+  const parts = data?.candidates?.[0]?.content?.parts ?? [];
+  const text = parts.filter((part: { thought?: boolean }) => part.thought !== true).map((part: { text?: string }) => part.text || "").join("");
   return finalizeAIText(text);
 }
 
