@@ -38,7 +38,7 @@ export default function ProductGallery({ image, images = [], video, name, locale
     <div className="w-full min-w-0 max-w-full">
       <div
         role="group"
-        aria-label={en ? "Product media" : "Ürün görselleri"}
+        aria-label={en ? "Product viewer" : "Ürün görüntüleyici"}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         className="relative flex aspect-[4/3] w-full min-w-0 touch-pan-y items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 select-none"
