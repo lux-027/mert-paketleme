@@ -65,9 +65,9 @@ test('media receipts bind the URL, resource type and administrator', async () =>
   assert.throws(() => cloud.readMediaReceipt(Buffer.from(JSON.stringify(payload)).toString('base64url') + '.' + parts[1], 'image', 'admin@example.test'));
 });
 
-test('video verification accepts 200 MB and rejects larger files', async () => {
+test('video verification accepts 100 MB and rejects larger files', async () => {
   const id = publicId.replace('/image/', '/video/');
-  const video = { ...asset, public_id: id, resource_type: 'video', format: 'mp4', bytes: 200 * 1024 * 1024, secure_url: `https://res.cloudinary.com/test-cloud/video/upload/v1/${id}.mp4` };
+  const video = { ...asset, public_id: id, resource_type: 'video', format: 'mp4', bytes: 100 * 1024 * 1024, secure_url: `https://res.cloudinary.com/test-cloud/video/upload/v1/${id}.mp4` };
   const receipt = await mediaModule(video).verifyUpload(id, 'video', 'admin@example.test');
   assert.equal(receipt.url, video.secure_url);
   await assert.rejects(mediaModule({ ...video, bytes: video.bytes + 1 }).verifyUpload(id, 'video', 'admin@example.test'));

@@ -1,4 +1,6 @@
 import { optimizePhoto, photoError } from "./photo-upload";
+import { compressVideo } from "./video-compress";
+import { siteConfirm } from "@/components/SiteConfirm";
 
 type UploadedMedia = { url: string; token: string };
 export type UploadProgress = { stage: "processing" | "signing" | "uploading" | "verifying" | "saving" | "complete"; index: number; total: number; name?: string; percent?: number };
@@ -71,17 +73,32 @@ async function upload(file: File, kind: "image" | "video", report: (progress: Fi
   return verified;
 }
 
+const VIDEO_LIMIT = 100 * 1024 * 1024;
+const VIDEO_COMPRESS_LIMIT = 500 * 1024 * 1024;
+
 export async function prepareMedia(data: FormData, status: (progress: UploadProgress) => void, signal?: AbortSignal) {
   const files = [...data.entries()].filter((entry): entry is [string, File] => ["image", "gallery", "video"].includes(entry[0]) && entry[1] instanceof File && entry[1].size > 0);
   if (data.getAll("retainedImage").length + files.filter(([name]) => name === "gallery").length > 6) throw new Error("Kapak dışında en fazla 6 galeri fotoğrafı ekleyebilirsiniz.");
   for (const [name, file] of files) {
     const video = name === "video";
-    const error = video ? (!["video/mp4", "video/webm"].includes(file.type) || file.size > 200 * 1024 * 1024 ? "Video MP4/WebM ve en fazla 200 MB olmalıdır." : "") : photoError(file);
+    const error = video
+      ? (!(["video/mp4", "video/webm"].includes(file.type)) || file.size > VIDEO_COMPRESS_LIMIT ? "Video MP4/WebM biçiminde ve en fazla 500 MB olmalıdır." : "")
+      : photoError(file);
     if (error) throw new Error(error);
   }
   for (const name of ["image", "gallery", "video"]) data.delete(name);
-  for (const [index, [name, file]] of files.entries()) {
+  for (const [index, entry] of files.entries()) {
+    const [name, original] = entry;
+    let file = original;
     const report = (progress: FileProgress) => status({ ...progress, index: index + 1, total: files.length, name: file.name });
+    if (name === "video" && file.size > VIDEO_LIMIT) {
+      const mb = (file.size / 1024 / 1024).toFixed(0);
+      const approved = await siteConfirm(`Bu video ${mb} MB; yükleme sınırı 100 MB. Sıkıştırılırsa görüntü kalitesi biraz düşer ama dosya yüklenebilir. Sıkıştırılsın mı?`);
+      if (!approved) throw new Error(`Video 100 MB sınırını aşıyor (${mb} MB). Daha küçük bir dosya seçin veya sıkıştırmayı onaylayın.`);
+      report({ stage: "processing" });
+      file = await compressVideo(file);
+      if (file.size > VIDEO_LIMIT) throw new Error("Video sıkıştırıldı ancak hâlâ 100 MB sınırının üzerinde. Daha kısa veya düşük çözünürlüklü bir video seçin.");
+    }
     const receipt = await upload(file, name === "video" ? "video" : "image", report, signal);
     data.append(name === "gallery" ? "galleryUpload" : `${name}Upload`, receipt.token);
   }
