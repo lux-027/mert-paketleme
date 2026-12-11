@@ -83,7 +83,7 @@ export default function ProductGallery({ image, images = [], video, name, locale
           role="dialog"
           aria-modal="true"
           aria-label={en ? `${name} photo viewer` : `${name} fotoğraf görüntüleyici`}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black p-4 sm:p-8"
           onClick={() => setViewer(null)}
           onTouchStart={onTouchStart}
           onTouchEnd={(event) => {
@@ -101,7 +101,7 @@ export default function ProductGallery({ image, images = [], video, name, locale
             </>
           )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[viewer] ?? photos[0]} alt={`${name} — ${viewer + 1}`} draggable={false} onClick={(event) => event.stopPropagation()} className="max-h-[86vh] max-w-[94vw] rounded-lg object-contain shadow-2xl" />
+          <img src={photos[viewer] ?? photos[0]} alt={`${name} — ${viewer + 1}`} draggable={false} onClick={(event) => event.stopPropagation()} className="max-h-[78vh] max-w-[92vw] rounded-xl object-contain shadow-2xl ring-1 ring-white/15" />
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white backdrop-blur-sm">{viewer + 1} / {photos.length}</div>
         </div>
       )}
