@@ -5,7 +5,7 @@ import type { UploadProgress } from "@/lib/media-upload";
 const titles = { processing: "Dosya hazırlanıyor", signing: "Yükleme bağlantısı alınıyor", uploading: "Dosya yükleniyor", verifying: "Yükleme doğrulanıyor", saving: "Bilgiler kaydediliyor", complete: "Kayıt tamamlandı" };
 
 export default function UploadStatus({ progress, onCancel }: { progress: UploadProgress; onCancel: () => void }) {
-  const percent = progress.stage === "uploading" ? progress.percent : undefined;
+  const percent = progress.stage === "uploading" || progress.stage === "processing" ? progress.percent : undefined;
   return <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-zinc-950/95 p-5 text-white backdrop-blur-sm">
     <section aria-label="Kaydetme durumu" className="w-full max-w-sm rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-800/80 to-zinc-950 p-5 text-center shadow-2xl sm:p-7">
       <div aria-hidden="true" className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5"><span className="absolute -inset-2 animate-spin rounded-3xl border border-white/5 border-t-white/60 motion-reduce:animate-none" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-7 w-7 text-zinc-200"><path d="M12 16V3m-4 4 4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /></svg></div>

@@ -14,6 +14,8 @@ export function isCloudinaryVideo(file: File): boolean {
 
 type FFmpegInstance = {
   load(config?: Record<string, string>): Promise<boolean>;
+  on(event: "progress", callback: (data: { progress?: number }) => void): void;
+  off(event: "progress", callback: (data: { progress?: number }) => void): void;
   writeFile(path: string, data: Uint8Array): Promise<boolean>;
   readFile(path: string): Promise<Uint8Array | string>;
   exec(args: string[]): Promise<number>;
@@ -79,9 +81,13 @@ function probeDuration(file: File): Promise<number> {
   });
 }
 
-export async function compressVideo(file: File): Promise<File> {
+export async function compressVideo(file: File, onProgress?: (percent: number) => void): Promise<File> {
   const engine = await getFFmpeg();
   try {
+    const onFfmpegProgress = ({ progress }: { progress?: number }) => {
+      if (typeof progress === "number" && Number.isFinite(progress)) onProgress?.(Math.min(99, Math.max(1, Math.round(progress * 100))));
+    };
+    engine.on("progress", onFfmpegProgress);
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     const input = `input-${Date.now()}.${/^[a-z0-9]{2,5}$/.test(ext) ? ext : "mp4"}`;
     const output = `output-${Date.now()}.mp4`;
@@ -105,12 +111,13 @@ export async function compressVideo(file: File): Promise<File> {
       output,
     ]);
     if (code !== 0) throw new Error("Sıkıştırma tamamlanamadı.");
+    onProgress?.(100);
     const data = await engine.readFile(output);
     const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const name = `${file.name.replace(/\.[^.]+$/, "")}-kucuk.mp4`;
     return new File([buffer], name, { type: "video/mp4", lastModified: Date.now() });
   } finally {
-    try { engine.terminate(); } catch { /* ignore */ }
+    try { engine.off("progress", () => {}); engine.terminate(); } catch { /* ignore */ }
   }
 }

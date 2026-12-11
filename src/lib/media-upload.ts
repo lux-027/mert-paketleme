@@ -107,7 +107,7 @@ export async function prepareMedia(data: FormData, status: (progress: UploadProg
         if (!approved) throw new Error(`Video 100 MB sınırını aşıyor (${mb} MB). Daha küçük bir dosya seçin veya sıkıştırmayı onaylayın.`);
       }
       report({ stage: "processing" });
-      file = await compressVideo(file);
+      file = await compressVideo(file, (percent) => report({ stage: "processing", percent }));
       if (file.size > VIDEO_LIMIT) throw new Error("Video sıkıştırıldı ancak hâlâ 100 MB sınırının üzerinde. Daha kısa veya düşük çözünürlüklü bir video seçin.");
     }
     const receipt = await upload(file, name === "video" ? "video" : "image", report, signal);
