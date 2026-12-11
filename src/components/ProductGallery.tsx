@@ -83,7 +83,7 @@ export default function ProductGallery({ image, images = [], video, name, locale
           role="dialog"
           aria-modal="true"
           aria-label={en ? `${name} photo viewer` : `${name} fotoğraf görüntüleyici`}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black p-3 sm:p-8"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-3 backdrop-blur-2xl sm:p-8"
           onClick={() => setViewer(null)}
           onTouchStart={onTouchStart}
           onTouchEnd={(event) => {
