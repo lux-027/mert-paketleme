@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-zinc-200/70">
       <header className="bg-black border-b border-white/10 text-white">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-wrap w-full lg:w-auto items-center gap-3 sm:gap-4 lg:gap-6">
             <Link href="/admin" className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}

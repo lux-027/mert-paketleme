@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+const STEPS = [
+  "Konu belirleniyor",
+  "Türkçe içerik yazılıyor",
+  "İngilizce çeviri hazırlanıyor",
+  "Görsel eşleştiriliyor",
+  "Taslak kaydediliyor",
+];
+
+function AiProgress({ step }: { step: number }) {
+  const progress = Math.min(96, ((step + 1) / STEPS.length) * 100);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[80]">
+      <div className="h-1.5 w-full bg-zinc-200/60">
+        <div
+          className="h-full bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500 transition-all duration-700 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <div className="flex justify-center pt-2">
+        <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white/95 px-4 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-lg backdrop-blur">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-violet-500" />
+          Adım {step + 1}/{STEPS.length} — {STEPS[step]}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function useStepProgress(pending: boolean) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setInterval(() => {
+      setStep((current) => Math.min(current + 1, STEPS.length - 1));
+    }, 9000);
+    return () => clearInterval(timer);
+  }, [pending]);
+  return { step: pending ? step : -1, resetStep: () => setStep(0) };
+}
+
+export function GenerateDraftButton() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const { step, resetStep } = useStepProgress(pending);
+
+  const generate = async () => {
+    if (pending) return;
+    resetStep();
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/blog/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Taslak üretilemedi.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      {step >= 0 && <AiProgress step={step} />}
+      <button
+        type="button"
+        onClick={generate}
+        disabled={pending}
+        className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-violet-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-violet-500/40 hover:brightness-110 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:brightness-100 sm:text-sm"
+      >
+        <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden" />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={`h-4 w-4 shrink-0 ${pending ? "animate-spin motion-reduce:animate-none" : ""}`}>
+          {pending ? <path d="M12 2a10 10 0 1 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /> : <path d="M12 2l2.1 6.4L21 9l-5.2 4.1L17.5 20 12 16.6 6.5 20l1.7-6.9L3 9l6.9-.6L12 2Z" />}
+        </svg>
+        {pending ? "AI yazıyor…" : "AI ile yeni taslak"}
+      </button>
+      {error && <p role="alert" className="max-w-56 text-right text-[11px] text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+export function RegenerateDraft({ postId }: { postId: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const { step, resetStep } = useStepProgress(pending);
+
+  const regenerate = async () => {
+    if (pending) return;
+    resetStep();
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/blog/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ postId, feedback }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+      setOpen(false);
+      setFeedback("");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Taslak üretilemedi.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="w-full rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-[10px] font-semibold text-violet-700 hover:bg-violet-100 sm:w-auto sm:px-3 sm:py-2 sm:text-xs">
+        Yeniden üret
+      </button>
+    );
+  }
+  return (
+    <div className="col-span-full w-full rounded-xl border border-violet-200 bg-violet-50/60 p-3">
+      {step >= 0 && <AiProgress step={step} />}
+      <label className="text-[11px] font-semibold text-violet-900" htmlFor={`fb-${postId}`}>
+        Ne değiştirsin? (opsiyonel — örn. “daha kısa olsun”, “teknik detay ekle”, “başka konu seç”)
+      </label>
+      <textarea
+        id={`fb-${postId}`}
+        value={feedback}
+        onChange={(event) => setFeedback(event.target.value)}
+        rows={2}
+        maxLength={1000}
+        className="mt-1.5 w-full rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-300"
+        placeholder="Geri bildirim yazın…"
+      />
+      {error && <p role="alert" className="mt-1 text-[11px] text-red-600">{error}</p>}
+      <div className="mt-2 flex gap-2">
+        <button type="button" onClick={regenerate} disabled={pending} className="rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-60">
+          {pending ? "Üretiliyor…" : "Üret"}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); setError(""); }} className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100">
+          Vazgeç
+        </button>
+      </div>
+    </div>
+  );
+}

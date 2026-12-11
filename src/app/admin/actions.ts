@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { auth, ALLOWED_EMAILS } from "@/auth";
-import { saveCategory, deleteCategory, saveProduct, deleteProduct, getCategories, getProducts } from "@/lib/store";
+import { saveCategory, deleteCategory, saveProduct, deleteProduct, getCategories, getProducts, savePost, deletePost, setPostStatus } from "@/lib/store";
 import { initializeDatabase } from "@/lib/database";
 import { readMediaReceipt } from "@/lib/cloudinary";
 import { orderedGallery } from "@/lib/gallery-order";
@@ -90,5 +90,47 @@ export async function deleteProductAction(data: FormData): Promise<ActionResult>
     await deleteProduct(text(data, "id", 80, true));
     revalidatePath("/", "layout");
     return { success: "Ürün silindi." };
+  });
+}
+
+export async function savePostAction(data: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const id = text(data, "id", 80) || undefined;
+    const title = text(data, "title", 160, true);
+    const date = text(data, "date", 20);
+    await savePost({
+      id,
+      title,
+      slug: text(data, "slug", 200) || undefined,
+      titleEn: text(data, "titleEn", 160),
+      ...( /^\d{4}-\d{2}-\d{2}$/.test(date) ? { date } : {} ),
+      excerpt: text(data, "excerpt", 600),
+      excerptEn: text(data, "excerptEn", 600),
+      content: text(data, "content", 30000),
+      contentEn: text(data, "contentEn", 30000),
+      image: text(data, "image", 500),
+      tag: text(data, "tag", 60),
+      status: data.get("draft") === "on" ? "draft" : "published",
+    });
+    revalidatePath("/", "layout");
+    return { redirectTo: "/admin/blog" };
+  });
+}
+
+export async function deletePostAction(data: FormData): Promise<ActionResult> {
+  return run(async () => {
+    await deletePost(text(data, "id", 80, true));
+    revalidatePath("/", "layout");
+    return { success: "Yazı silindi." };
+  });
+}
+
+export async function setPostStatusAction(data: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const status = text(data, "status", 20, true);
+    if (status !== "draft" && status !== "published") throw new UserError("Geçersiz durum.");
+    await setPostStatus(text(data, "id", 80, true), status);
+    revalidatePath("/", "layout");
+    return { success: status === "published" ? "Yazı yayına alındı." : "Yazı taslağa alındı." };
   });
 }

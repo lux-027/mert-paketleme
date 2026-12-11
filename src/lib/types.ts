@@ -32,6 +32,7 @@ export type Post = {
   contentEn?: string;
   image?: string;
   tag?: string;
+  status?: "draft" | "published";
 };
 
 export type Store = {

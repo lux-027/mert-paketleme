@@ -610,3 +610,31 @@ test('site confirmations render an in-app dialog instead of browser alerts', () 
   assert.equal(dialog.props['aria-label'], 'Onay gerekli');
   assert(elements(tree).some((node) => node.type === 'button' && node.props.children === 'Onayla'));
 });
+
+test('blog drafts stay hidden from the public site until published', async () => {
+  const { store } = memoryDatabase();
+  const draft = await store.savePost({ title: 'Taslak Yazı', status: 'draft', content: 'içerik' });
+  const published = await store.savePost({ title: 'Yayında', status: 'published' });
+  assert(!(await store.getPosts()).some((p) => p.id === draft.id));
+  assert.equal(await store.getPost(draft.slug), undefined);
+  assert((await store.getPosts()).some((p) => p.id === published.id));
+  assert((await store.getAllPosts()).some((p) => p.id === draft.id));
+  await store.setPostStatus(draft.id, 'published');
+  assert((await store.getPosts()).some((p) => p.id === draft.id));
+});
+
+test('AI blog output is validated and falls back to safe defaults', () => {
+  const generator = load('src/lib/blog-generator.ts', {
+    fs: { readdirSync: () => ['a.webp'] },
+    './store': { slugify: (text) => text.toLowerCase().replace(/\s+/g, '-') },
+    './i18n': { site: { name: 'Mert', phone: '0' } },
+  });
+  const images = ['/blog/a.webp'];
+  const ok = generator.parseGeneratedPost('```json\n{"title":"Başlık","content":"İçerik","tag":"Sektör","image":"/blog/a.webp"}\n```', images);
+  assert.equal(ok.title, 'Başlık');
+  assert.equal(ok.tag, 'Sektör');
+  assert.equal(generator.parseGeneratedPost('{"title":"Sadece başlık"}', images), null);
+  const fallback = generator.parseGeneratedPost('{"title":"T","content":"C","tag":"Saçma","image":"/yok.webp"}', images);
+  assert.equal(fallback.tag, 'Rehber');
+  assert.equal(fallback.image, images[0]);
+});

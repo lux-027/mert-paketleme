@@ -55,11 +55,19 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
 }
 
 export async function getPosts(): Promise<Post[]> {
+  return [...(await getStore()).posts].filter((p) => p.status !== "draft").sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getAllPosts(): Promise<Post[]> {
   return [...(await getStore()).posts].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getPost(slug: string): Promise<Post | undefined> {
-  return (await getStore()).posts.find((p) => p.slug === slug);
+  return (await getStore()).posts.find((p) => p.slug === slug && p.status !== "draft");
+}
+
+export async function getPostById(id: string): Promise<Post | undefined> {
+  return (await getStore()).posts.find((p) => p.id === id);
 }
 
 function nextId(items: { id: string }[]): string {
@@ -110,4 +118,40 @@ export async function saveProduct(input: Partial<Product> & { name: string; cate
 
 export async function deleteProduct(id: string) {
   return mutate((store) => { store.products = store.products.filter((product) => product.id !== id); });
+}
+
+export async function savePost(input: Partial<Post> & { title: string }): Promise<Post> {
+  return mutate((store) => {
+    const existing = store.posts.find((post) => post.id === input.id);
+    if (input.id && !existing) throw new UserError("Yazı artık mevcut değil. Sayfayı yenileyin.");
+    const id = existing?.id ?? nextId(store.posts);
+    const slug = input.slug?.trim() || uniqueSlug(input.title, id, store.posts);
+    if (store.posts.some((post) => post.id !== id && post.slug === slug)) throw new UserError("Bu bağlantı adresi başka bir yazıda kullanılıyor.");
+    const post: Post = {
+      date: new Date().toISOString().slice(0, 10),
+      excerpt: "",
+      content: "",
+      ...existing,
+      ...input,
+      id,
+      slug,
+      status: input.status ?? existing?.status ?? "published",
+    };
+    const index = store.posts.findIndex((item) => item.id === id);
+    if (index < 0) store.posts.push(post); else store.posts[index] = post;
+    return post;
+  });
+}
+
+export async function deletePost(id: string) {
+  return mutate((store) => { store.posts = store.posts.filter((post) => post.id !== id); });
+}
+
+export async function setPostStatus(id: string, status: "draft" | "published") {
+  return mutate((store) => {
+    const post = store.posts.find((item) => item.id === id);
+    if (!post) throw new UserError("Yazı artık mevcut değil. Sayfayı yenileyin.");
+    post.status = status;
+    return post;
+  });
 }
