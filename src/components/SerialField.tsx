@@ -53,7 +53,7 @@ export default function SerialField({ series, nextByPrefix, defaultValue = "" }:
           onChange={(event) => pick(event.target.value)}
           className="mt-0 min-w-0 flex-1 border border-zinc-200 bg-zinc-50 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:border-zinc-500 transition-colors"
         >
-          <option value="">Seri No Seç</option>
+          <option value="" disabled hidden>Seç…</option>
           {series.map((item) => <option key={item} value={item}>{item}</option>)}
           {showCurrent && <option value="__current">{defaultValue} (mevcut)</option>}
         </select>
