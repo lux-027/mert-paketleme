@@ -1,5 +1,5 @@
 import { optimizePhoto, photoError } from "./photo-upload";
-import { compressVideo } from "./video-compress";
+import { compressVideo, isCloudinaryVideo, isVideoFile } from "./video-compress";
 import { siteConfirm } from "@/components/SiteConfirm";
 
 type UploadedMedia = { url: string; token: string };
@@ -92,7 +92,7 @@ export async function prepareMedia(data: FormData, status: (progress: UploadProg
   for (const [name, file] of files) {
     const video = name === "video";
     const error = video
-      ? (!(["video/mp4", "video/webm"].includes(file.type)) || file.size > VIDEO_COMPRESS_LIMIT ? "Video MP4/WebM biçiminde ve en fazla 500 MB olmalıdır." : "")
+      ? (!isVideoFile(file) || file.size > VIDEO_COMPRESS_LIMIT ? "Video dosyası en fazla 500 MB olabilir." : "")
       : photoError(file);
     if (error) throw new Error(error);
   }
@@ -100,10 +100,12 @@ export async function prepareMedia(data: FormData, status: (progress: UploadProg
   const results = await Promise.all(files.map(async ([name, original], index) => {
     let file = original;
     const report = (progress: FileProgress) => status({ ...progress, index: index + 1, total: files.length, name: file.name });
-    if (name === "video" && file.size > VIDEO_LIMIT) {
-      const mb = (file.size / 1024 / 1024).toFixed(0);
-      const approved = await siteConfirm(`Bu video ${mb} MB; yükleme sınırı 100 MB. Sıkıştırılırsa görüntü kalitesi biraz düşer ama dosya yüklenebilir. Sıkıştırılsın mı?`);
-      if (!approved) throw new Error(`Video 100 MB sınırını aşıyor (${mb} MB). Daha küçük bir dosya seçin veya sıkıştırmayı onaylayın.`);
+    if (name === "video" && (file.size > VIDEO_LIMIT || !isCloudinaryVideo(file))) {
+      if (file.size > VIDEO_LIMIT) {
+        const mb = (file.size / 1024 / 1024).toFixed(0);
+        const approved = await siteConfirm(`Bu video ${mb} MB; yükleme sınırı 100 MB. Sıkıştırılırsa görüntü kalitesi biraz düşer ama dosya yüklenebilir. Sıkıştırılsın mı?`);
+        if (!approved) throw new Error(`Video 100 MB sınırını aşıyor (${mb} MB). Daha küçük bir dosya seçin veya sıkıştırmayı onaylayın.`);
+      }
       report({ stage: "processing" });
       file = await compressVideo(file);
       if (file.size > VIDEO_LIMIT) throw new Error("Video sıkıştırıldı ancak hâlâ 100 MB sınırının üzerinde. Daha kısa veya düşük çözünürlüklü bir video seçin.");

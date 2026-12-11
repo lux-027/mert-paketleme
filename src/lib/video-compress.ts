@@ -1,5 +1,16 @@
 const CORE_BASE = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
 const TARGET_BYTES = 92 * 1024 * 1024;
+const VIDEO_EXTENSIONS = ["mp4", "webm", "mov", "mkv", "avi", "m4v", "3gp", "mts", "m2ts", "flv", "wmv"];
+
+export function isVideoFile(file: File): boolean {
+  if (file.type.startsWith("video/")) return true;
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return VIDEO_EXTENSIONS.includes(ext);
+}
+
+export function isCloudinaryVideo(file: File): boolean {
+  return file.type === "video/mp4" || file.type === "video/webm";
+}
 
 type FFmpegInstance = {
   load(config?: Record<string, string>): Promise<boolean>;
@@ -71,7 +82,8 @@ function probeDuration(file: File): Promise<number> {
 export async function compressVideo(file: File): Promise<File> {
   const engine = await getFFmpeg();
   try {
-    const input = `input-${Date.now()}.${file.name.toLowerCase().endsWith(".webm") ? "webm" : "mp4"}`;
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const input = `input-${Date.now()}.${/^[a-z0-9]{2,5}$/.test(ext) ? ext : "mp4"}`;
     const output = `output-${Date.now()}.mp4`;
     await engine.writeFile(input, new Uint8Array(await file.arrayBuffer()));
     const duration = await probeDuration(file);

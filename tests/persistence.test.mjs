@@ -323,7 +323,7 @@ test('cover selection renders a small thumbnail rather than the original photo',
 
 test('video selection does not decode or mount a video until explicitly previewed', () => {
   const rig = hooks({ markDirty() {} });
-  const component = load('src/components/ProductVideoField.tsx', clients(rig.react), { URL: { createObjectURL: () => 'blob:video', revokeObjectURL() {} } });
+  const component = load('src/components/ProductVideoField.tsx', clients(rig.react, { '@/lib/video-compress': { isVideoFile: (file) => file.type.startsWith('video/'), isCloudinaryVideo: () => true, compressVideo: async (file) => file } }), { URL: { createObjectURL: () => 'blob:video', revokeObjectURL() {} } });
   let tree = rig.render(component.default, { uploadsEnabled: true });
   const input = elements(tree).find((node) => node.type === 'input');
   input.props.onChange({ currentTarget: { files: [new File(['video'], 'machine.mp4', { type: 'video/mp4' })] } });
@@ -342,7 +342,7 @@ test('upload reports byte progress and retries verification without re-uploading
     send() { transfers++; this.upload.onprogress({ lengthComputable: true, loaded: 50, total: 100 }); this.status = 200; this.onload(); }
     abort() { this.onabort(); }
   }
-  const uploader = load('src/lib/media-upload.ts', { './photo-upload': { optimizePhoto: async (file) => file, photoError: () => '' }, './video-compress': { compressVideo: async (file) => file }, '@/components/SiteConfirm': { siteConfirm: async () => true } }, { XMLHttpRequest: XHR, fetch: async (_, options) => {
+  const uploader = load('src/lib/media-upload.ts', { './photo-upload': { optimizePhoto: async (file) => file, photoError: () => '' }, './video-compress': { compressVideo: async (file) => file, isVideoFile: () => true, isCloudinaryVideo: () => true }, '@/components/SiteConfirm': { siteConfirm: async () => true } }, { XMLHttpRequest: XHR, fetch: async (_, options) => {
     const body = JSON.parse(options.body);
     if (body.operation === 'sign') { signs++; return { ok: true, json: async () => ({ url: 'https://uploads.example.test', apiKey: 'public', signature: 'test', params: { public_id: 'test-id' } }) }; }
     verifications++;
@@ -361,7 +361,7 @@ test('upload reports byte progress and retries verification without re-uploading
 test('upload cancellation aborts the transfer before receipt or saving', async () => {
   let requests = 0;
   class XHR { constructor() { this.upload = {}; } open() {} send() {} abort() { this.onabort(); } }
-  const uploader = load('src/lib/media-upload.ts', { './photo-upload': { optimizePhoto: async (file) => file, photoError: () => '' }, './video-compress': { compressVideo: async (file) => file }, '@/components/SiteConfirm': { siteConfirm: async () => true } }, { XMLHttpRequest: XHR, fetch: async () => { requests++; return { ok: true, json: async () => ({ url: 'https://uploads.example.test', apiKey: 'public', signature: 'test', params: { public_id: 'test-id' } }) }; } });
+  const uploader = load('src/lib/media-upload.ts', { './photo-upload': { optimizePhoto: async (file) => file, photoError: () => '' }, './video-compress': { compressVideo: async (file) => file, isVideoFile: () => true, isCloudinaryVideo: () => true }, '@/components/SiteConfirm': { siteConfirm: async () => true } }, { XMLHttpRequest: XHR, fetch: async () => { requests++; return { ok: true, json: async () => ({ url: 'https://uploads.example.test', apiKey: 'public', signature: 'test', params: { public_id: 'test-id' } }) }; } });
   const controller = new AbortController();
   const data = new FormData(); data.append('image', new File(['photo'], 'photo.jpg', { type: 'image/jpeg' }));
   const job = uploader.prepareMedia(data, () => {}, controller.signal);
