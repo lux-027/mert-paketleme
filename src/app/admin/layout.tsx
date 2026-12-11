@@ -24,22 +24,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <span aria-label={session ? "Oturum açık" : "Giriş gerekli"} className={`h-1.5 w-1.5 rounded-full ${session ? "bg-emerald-400 shadow-[0_0_6px_#34d39980]" : "bg-zinc-500"}`} />
               </span>
             </Link>
-            {session && (
-              <form
-                action={async () => {
-                  "use server";
-                  await signOut({ redirectTo: "/admin/login" });
-                }}
-              >
-                <button title="Çıkış yap" aria-label="Çıkış yap" className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white">
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4"><path d="M9 4H4v16h5m6-13 5 5-5 5m-6-5h11" /></svg>
-                </button>
-              </form>
-            )}
             {session && <AdminNavigation />}
           </div>
           {session && (
+            <div className="flex w-full lg:w-auto flex-wrap items-center justify-end gap-3">
             <div className="hidden xl:block max-w-44 truncate text-xs text-zinc-500" title={session.user?.email ?? ""}>{session.user?.email}</div>
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/admin/login" });
+              }}
+            >
+              <button title="Çıkış yap" aria-label="Çıkış yap" className="flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-xs text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4"><path d="M9 4H4v16h5m6-13 5 5-5 5m-6-5h11" /></svg>Çıkış yap
+              </button>
+            </form>
+            </div>
           )}
         </div>
       </header>
