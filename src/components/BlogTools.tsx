@@ -14,17 +14,25 @@ const STEPS = [
 function AiProgress({ step }: { step: number }) {
   const progress = Math.min(96, ((step + 1) / STEPS.length) * 100);
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-[80]">
-      <div className="h-1.5 w-full bg-zinc-200/60">
+    <div className="w-full">
+      <div className="relative h-1.5 overflow-hidden rounded-full bg-zinc-200">
         <div
-          className="h-full bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500 transition-all duration-700 ease-out"
+          className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 transition-all duration-700 ease-out"
           style={{ width: `${progress}%` }}
         />
+        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/50 to-transparent" />
       </div>
-      <div className="flex justify-center pt-2">
-        <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white/95 px-4 py-1.5 text-[11px] font-semibold text-zinc-700 shadow-lg backdrop-blur">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-violet-500" />
-          Adım {step + 1}/{STEPS.length} — {STEPS[step]}
+      <div className="mt-2.5 flex items-center justify-center">
+        <div className="flex items-center gap-2.5 rounded-full border border-violet-200 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-4 py-1.5 text-[11px] font-semibold text-violet-800 shadow-sm">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-fuchsia-500" />
+          </span>
+          <span>Adım {step + 1}/{STEPS.length}</span>
+          <span className="text-violet-300">•</span>
+          <span>{STEPS[step]}</span>
+          <span className="text-violet-300">•</span>
+          <span className="tabular-nums text-violet-500">%{Math.round(progress)}</span>
         </div>
       </div>
     </div>
@@ -71,7 +79,7 @@ export function GenerateDraftButton() {
   };
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className={`flex flex-col items-end gap-1 ${step >= 0 ? "w-full" : ""}`}>
       {step >= 0 && <AiProgress step={step} />}
       <button
         type="button"

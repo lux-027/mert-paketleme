@@ -96,22 +96,36 @@ export async function generateBlogPost({ feedback, avoidTitles = [] }: { feedbac
     "",
     'Şimdi JSON üret: {"title","titleEn","excerpt","excerptEn","content","contentEn","tag","image"}',
   ].filter(Boolean);
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: lines.join("\n") }] }],
-      generationConfig: { temperature: 0.8, maxOutputTokens: 8192, responseMimeType: "application/json" },
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!response.ok) throw new Error(`AI servisi yanıt vermedi (${response.status}).`);
-  const data = await response.json();
-  const parts = data?.candidates?.[0]?.content?.parts ?? [];
-  const text = parts.filter((part: { thought?: boolean }) => part.thought !== true).map((part: { text?: string }) => part.text || "").join("");
-  const post = parseGeneratedPost(text, images);
-  if (!post) throw new Error("AI yanıtı okunamadı. Tekrar deneyin.");
-  return post;
+  let lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: lines.join("\n") }] }],
+          generationConfig: { temperature: 0.8, maxOutputTokens: 16384, responseMimeType: "application/json" },
+        }),
+        signal: AbortSignal.timeout(50000),
+      });
+      if (!response.ok) {
+        lastError = `AI servisi yanıt vermedi (${response.status}).`;
+        if (response.status === 429 || response.status >= 500) continue;
+        break;
+      }
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts ?? [];
+      const text = parts.filter((part: { thought?: boolean }) => part.thought !== true).map((part: { text?: string }) => part.text || "").join("");
+      const post = parseGeneratedPost(text, images);
+      if (post) return post;
+      lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
+    } catch (error) {
+      lastError = error instanceof Error && error.name === "TimeoutError" ? "AI yanıtı zaman aşımına uğradı." : "AI servisine ulaşılamadı.";
+      if (lastError.includes("zaman aşım")) break;
+    }
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error(lastError);
 }
 
 export function draftPostFromGenerated(post: GeneratedPost, existing: Post[], id?: string): Post {

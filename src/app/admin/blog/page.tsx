@@ -89,7 +89,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Blog</h1>
           <p className="mt-2 text-sm text-zinc-500">Yapay zeka her gün taslak üretir; onayladıklarınız sitede yayınlanır.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <GenerateDraftButton />
           <Link href="/admin/blog?new=1" scroll={false} className="rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 sm:text-sm">+ Manuel yazı</Link>
         </div>
