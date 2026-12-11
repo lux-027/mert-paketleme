@@ -468,7 +468,7 @@ test('mobile product galleries constrain the main image and scroll thumbnails lo
   const tree = rig.render(gallery.default, { image: '/cover.jpg', images: Array.from({ length: 6 }, (_, index) => `/photo-${index}.jpg`), name: 'Machine', locale: 'tr' });
   assert.match(tree.props.className, /max-w-full/);
   const frame = elements(tree).find((node) => node.props?.className?.includes('relative flex'));
-  assert.match(frame.props.className, /max-h-\[55svh\]/);
+  assert.match(frame.props.className, /aspect-\[4\/3\]/);
   const strip = elements(tree).find((node) => node.props?.['aria-label'] === 'Ürün görselleri');
   assert.match(strip.props.className, /max-w-full/); assert.match(strip.props.className, /overflow-x-auto/);
 });
