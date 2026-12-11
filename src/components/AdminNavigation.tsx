@@ -13,10 +13,10 @@ const links = [
 export default function AdminNavigation() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Yönetim menüsü" className="flex w-full flex-wrap items-center justify-center gap-2">
+    <nav aria-label="Yönetim menüsü" className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center sm:gap-2">
       {links.map(({ href, label, path }) => {
         const active = pathname === href;
-        return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-white sm:text-sm ${active ? "border-white bg-white text-black shadow-md" : "border-white/10 bg-white/5 text-zinc-400 hover:border-white/25 hover:bg-white/10 hover:text-white"}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className="h-4 w-4"><path d={path} /></svg>{label}</Link>;
+        return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-1.5 py-2 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-white sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${active ? "border-white bg-white text-black shadow-md" : "border-white/10 bg-white/5 text-zinc-400 hover:border-white/25 hover:bg-white/10 hover:text-white"}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"><path d={path} /></svg><span className="truncate">{label}</span></Link>;
       })}
     </nav>
   );
