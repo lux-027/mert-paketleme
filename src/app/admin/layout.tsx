@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex items-center justify-between gap-3">
             <Link href="/admin" className="flex items-center gap-2 font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.png" alt="Mert Packing Machine" className="h-7 w-auto invert" />
+              <img src="/logo.png" alt="Mert Packing Machine" className="h-9 w-auto invert" />
             </Link>
             <div className="flex items-center gap-2">
               <Link href="/admin" className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-gradient-to-b from-zinc-800 to-zinc-950 px-3 text-xs font-medium tracking-wide text-zinc-200 shadow-sm transition-colors hover:text-white">
