@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import RobotIllustration from "@/components/RobotIllustration";
 import Reveal from "@/components/Reveal";
 import { getDict } from "@/lib/i18n";
+import { pageMetadata, seoCopy } from "@/lib/seo";
 
 const industryImages = [
   "/industries/taneli.jpg",
@@ -9,6 +11,12 @@ const industryImages = [
   "/industries/sivi.jpg",
   "/industries/granullu.jpg",
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("about", locale);
+  return pageMetadata({ locale, path: "/hakkimizda", title: copy.title, description: copy.description });
+}
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

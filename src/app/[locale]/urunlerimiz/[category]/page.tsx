@@ -1,10 +1,25 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import { ProductCard, CategoryCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
-import { getDict } from "@/lib/i18n";
+import { getDict, site } from "@/lib/i18n";
 import { getCategories, getCategory, getProducts } from "@/lib/store";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string }> }): Promise<Metadata> {
+  const { locale, category } = await params;
+  const cat = await getCategory(category);
+  if (!cat) return {};
+  const name = locale === "en" && cat.nameEn ? cat.nameEn : cat.name;
+  const count = (await getProducts(cat.id)).length;
+  const description =
+    locale === "en"
+      ? `${name} — ${count} machine model${count === 1 ? "" : "s"} from ${site.name}. Request a quote.`
+      : `${name} — ${site.name} kataloğunda ${count} model. Teklif için bize ulaşın.`;
+  return pageMetadata({ locale, path: `/urunlerimiz/${cat.slug}`, title: name, description });
+}
 
 export default async function CategoryPage({
   params,

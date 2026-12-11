@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Reveal from "@/components/Reveal";
 import { getDict, site } from "@/lib/i18n";
+import { pageMetadata, seoCopy } from "@/lib/seo";
 
 const valueIcons = [
   // kalite - rozet
@@ -13,6 +15,12 @@ const valueIcons = [
   // çözüm - yapboz
   <svg key="3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-7 h-7"><path d="M14 3v3a2 2 0 1 0 4 0h3v4h-3a2 2 0 1 1 0 4h3v4h-4v-3a2 2 0 1 0-4 0v3h-4v-4h3a2 2 0 1 0 0-4H6V6h4V3a2 2 0 1 1 4 0Z" /></svg>,
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("mission", locale);
+  return pageMetadata({ locale, path: "/misyon-vizyon", title: copy.title, description: copy.description });
+}
 
 export default async function MissionPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

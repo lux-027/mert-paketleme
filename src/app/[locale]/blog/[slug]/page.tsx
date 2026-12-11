@@ -1,8 +1,26 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDict } from "@/lib/i18n";
+import { getDict, site } from "@/lib/i18n";
 import { getPost, getPosts } from "@/lib/store";
+import { articleJsonLd, localeUrl, metaDescription, pageMetadata } from "@/lib/seo";
 import Reveal from "@/components/Reveal";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const post = await getPost(slug);
+  if (!post) return {};
+  const title = locale === "en" && post.titleEn ? post.titleEn : post.title;
+  const excerpt = locale === "en" && post.excerptEn ? post.excerptEn : post.excerpt;
+  return pageMetadata({
+    locale,
+    path: `/blog/${post.slug}`,
+    title,
+    description: metaDescription(excerpt || post.content) || `${title} | ${site.name}`,
+    image: post.image,
+    type: "article",
+  });
+}
 
 export default async function PostPage({
   params,
@@ -16,9 +34,18 @@ export default async function PostPage({
   const title = locale === "en" && post.titleEn ? post.titleEn : post.title;
   const content = locale === "en" && post.contentEn ? post.contentEn : post.content;
   const others = (await getPosts()).filter((p) => p.slug !== slug).slice(0, 3);
+  const excerpt = locale === "en" && post.excerptEn ? post.excerptEn : post.excerpt;
+  const articleLd = articleJsonLd({
+    title,
+    description: excerpt,
+    image: post.image,
+    date: post.date,
+    url: localeUrl(locale, `/blog/${post.slug}`),
+  });
 
   return (
     <div className="pb-20">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       {/* Header */}
       <div className="bg-zinc-950 text-white py-14">
         <div className="max-w-3xl mx-auto px-4">

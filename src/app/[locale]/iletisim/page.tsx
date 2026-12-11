@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/ContactForm";
 import ContactDetails from "@/components/ContactDetails";
 import Reveal from "@/components/Reveal";
 import { getDict, site } from "@/lib/i18n";
+import { pageMetadata, seoCopy } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("contact", locale);
+  return pageMetadata({ locale, path: "/iletisim", title: copy.title, description: copy.description });
+}
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

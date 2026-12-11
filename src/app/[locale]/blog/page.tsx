@@ -1,8 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Reveal from "@/components/Reveal";
 import { getDict } from "@/lib/i18n";
 import { getPosts } from "@/lib/store";
+import { pageMetadata, seoCopy } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("blog", locale);
+  return pageMetadata({ locale, path: "/blog", title: copy.title, description: copy.description });
+}
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

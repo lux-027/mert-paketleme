@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { auth, ALLOWED_EMAILS } from "@/auth";
 import PageHeader from "@/components/PageHeader";
 import { CategoryCard } from "@/components/Cards";
@@ -6,6 +7,7 @@ import ProductsScroller from "@/components/ProductsScroller";
 import Reveal from "@/components/Reveal";
 import { getDict, site } from "@/lib/i18n";
 import { getCategories, getProducts } from "@/lib/store";
+import { pageMetadata, seoCopy } from "@/lib/seo";
 
 const industryImages = [
   "/industries/production.svg#grain",
@@ -13,6 +15,12 @@ const industryImages = [
   "/industries/production.svg#liquid",
   "/industries/production.svg#granules",
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("products", locale);
+  return pageMetadata({ locale, path: "/urunlerimiz", title: copy.title, description: copy.description });
+}
 
 export default async function ProductsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

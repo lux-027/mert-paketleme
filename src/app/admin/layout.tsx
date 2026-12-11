@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
 import AdminNavigation from "@/components/AdminNavigation";
 import SiteConfirm from "@/components/SiteConfirm";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 

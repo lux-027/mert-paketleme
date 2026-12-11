@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getCategories, getProducts, getPosts } from "@/lib/store";
+import { organizationJsonLd, pageMetadata, seoCopy } from "@/lib/seo";
 import { CategoryCard, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import CompanySections from "@/components/CompanySections";
@@ -19,6 +21,17 @@ const featureIcons = [
   <svg key="3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-7 h-7"><path d="M5 19c0-9 4-14 14-14 0 10-5 14-14 14Z" /><path d="M5 19c4-4 7-7 10-10" /></svg>,
 ];
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = seoCopy("home", locale);
+  return pageMetadata({
+    locale,
+    path: "",
+    title: { absolute: `${site.name} | ${copy.title}` },
+    description: copy.description,
+  });
+}
+
 export default async function HomePage({
   params,
 }: {
@@ -32,6 +45,7 @@ export default async function HomePage({
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }} />
       {/* Hero */}
       <section className="relative bg-zinc-950 text-white overflow-hidden">
         <div

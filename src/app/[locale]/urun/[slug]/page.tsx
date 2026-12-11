@@ -1,10 +1,29 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDict, site } from "@/lib/i18n";
 import { getProduct, getCategory, getProducts } from "@/lib/store";
+import { breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata, productJsonLd } from "@/lib/seo";
 import { PlaceholderImage, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import ProductGallery from "@/components/ProductGallery";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) return {};
+  const name = locale === "en" && product.nameEn ? product.nameEn : product.name;
+  const desc = locale === "en" && product.descriptionEn ? product.descriptionEn : product.description;
+  const cat = await getCategory(product.categoryId);
+  const catName = cat ? (locale === "en" && cat.nameEn ? cat.nameEn : cat.name) : "";
+  return pageMetadata({
+    locale,
+    path: `/urun/${product.slug}`,
+    title: name,
+    description: metaDescription(desc) || `${name}${catName ? ` — ${catName}` : ""} | ${site.name}`,
+    image: product.image,
+  });
+}
 
 export default async function ProductDetailPage({
   params,
@@ -20,9 +39,21 @@ export default async function ProductDetailPage({
   const desc = locale === "en" && product.descriptionEn ? product.descriptionEn : product.description;
   const catName = cat ? (locale === "en" && cat.nameEn ? cat.nameEn : cat.name) : "";
   const related = (await getProducts(product.categoryId)).filter((p) => p.id !== product.id).slice(0, 3);
+  const canonical = localeUrl(locale, `/urun/${product.slug}`);
+  const jsonLd = [
+    productJsonLd({ name, description: desc, image: product.image, images: product.images, categoryName: catName, url: canonical }),
+    breadcrumbJsonLd([
+      { name: dict.nav.home, url: localeUrl(locale) },
+      ...(cat ? [{ name: catName, url: localeUrl(locale, `/urunlerimiz/${cat.slug}`) }] : []),
+      { name, url: canonical },
+    ]),
+  ];
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-8 pb-12 sm:py-12 sm:pb-16">
+      {jsonLd.map((data, index) => (
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+      ))}
       {cat && (
         <Link
           href={`/${locale}/urunlerimiz/${cat.slug}`}
