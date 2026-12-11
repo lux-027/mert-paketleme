@@ -81,7 +81,7 @@ export function GenerateDraftButton() {
       >
         <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden" />
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={`h-4 w-4 shrink-0 ${pending ? "animate-spin motion-reduce:animate-none" : ""}`}>
-          {pending ? <path d="M12 2a10 10 0 1 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /> : <path d="M12 2l2.1 6.4L21 9l-5.2 4.1L17.5 20 12 16.6 6.5 20l1.7-6.9L3 9l6.9-.6L12 2Z" />}
+          {pending ? <path d="M12 2a10 10 0 1 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /> : <path d="M5 20V4l7 9 7-9v16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
         </svg>
         {pending ? "AI yazıyor…" : "AI ile yeni taslak"}
       </button>
