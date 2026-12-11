@@ -43,7 +43,22 @@
       "image": "/tasima-elevatorleri.webp"
     }
   ],
-  "products": [],
+  "products": [
+    {
+      "nameEn": "",
+      "description": "",
+      "descriptionEn": "",
+      "image": "",
+      "images": [],
+      "video": "",
+      "featured": false,
+      "id": "1",
+      "name": "sıvı dolum",
+      "categoryId": "7",
+      "serial": "SDP-001",
+      "slug": "sivi-dolum"
+    }
+  ],
   "posts": [
     {
       "id": "1",

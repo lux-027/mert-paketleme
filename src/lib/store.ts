@@ -54,6 +54,28 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
   return (await getStore()).products.find((p) => p.slug === slug || p.id === slug);
 }
 
+export async function getSeries(): Promise<string[]> {
+  const store = await getStore();
+  const set = new Set((store.series ?? []).map((item) => item.toUpperCase()));
+  for (const product of store.products) {
+    const prefix = product.serial?.match(/^([A-Za-z]+)-/)?.[1]?.toUpperCase();
+    if (prefix) set.add(prefix);
+  }
+  return [...set].sort();
+}
+
+export async function addSeries(prefix: string) {
+  return mutate((store) => {
+    const clean = prefix.trim().toUpperCase();
+    store.series ??= [];
+    if (!store.series.includes(clean)) {
+      store.series.push(clean);
+      store.series.sort();
+    }
+    return clean;
+  });
+}
+
 export async function getPosts(): Promise<Post[]> {
   return [...(await getStore()).posts].filter((p) => p.status !== "draft").sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -112,6 +134,14 @@ export async function saveProduct(input: Partial<Product> & { name: string; cate
     const product: Product = { nameEn: "", description: "", descriptionEn: "", image: "", images: [], video: "", featured: false, ...existing, ...input, id, slug: uniqueSlug(input.name, id, store.products) };
     const index = store.products.findIndex((item) => item.id === id);
     if (index < 0) store.products.push(product); else store.products[index] = product;
+    const serialPrefix = product.serial?.match(/^([A-Za-z]+)-/)?.[1]?.toUpperCase();
+    if (serialPrefix) {
+      store.series ??= [];
+      if (!store.series.includes(serialPrefix)) {
+        store.series.push(serialPrefix);
+        store.series.sort();
+      }
+    }
     return product;
   });
 }

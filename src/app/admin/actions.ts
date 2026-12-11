@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { auth, ALLOWED_EMAILS } from "@/auth";
-import { saveCategory, deleteCategory, saveProduct, deleteProduct, getCategories, getProducts, savePost, deletePost, setPostStatus } from "@/lib/store";
+import { saveCategory, deleteCategory, saveProduct, deleteProduct, getCategories, getProducts, savePost, deletePost, setPostStatus, addSeries } from "@/lib/store";
 import { initializeDatabase } from "@/lib/database";
 import { readMediaReceipt } from "@/lib/cloudinary";
 import { orderedGallery } from "@/lib/gallery-order";
@@ -84,6 +84,16 @@ export async function saveProductAction(data: FormData): Promise<ActionResult> {
     }, text(data, "confirmedFeaturedId", 80) || undefined);
     revalidatePath("/", "layout");
     return { redirectTo: "/admin/products" };
+  });
+}
+
+export async function createSeriesAction(data: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const prefix = text(data, "prefix", 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-Z]{2,12}$/.test(prefix)) throw new UserError("Seri kodu 2-12 harf olmalıdır (örn. SRG).");
+    await addSeries(prefix);
+    revalidatePath("/admin/products");
+    return { success: "Seri oluşturuldu." };
   });
 }
 

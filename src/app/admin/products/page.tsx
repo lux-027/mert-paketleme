@@ -8,7 +8,7 @@ import ProductGalleryFields from "@/components/ProductGalleryFields";
 import ProductGallery from "@/components/ProductGallery";
 import DescriptionAssistant from "@/components/DescriptionAssistant";
 import SerialField from "@/components/SerialField";
-import { getCategories, getProducts } from "@/lib/store";
+import { getCategories, getProducts, getSeries } from "@/lib/store";
 import AdminForm from "@/components/AdminForm";
 import { cloudinaryConfigured } from "@/lib/cloudinary";
 import { saveProductAction, deleteProductAction } from "../actions";
@@ -33,7 +33,8 @@ export default async function ProductsAdmin({
     const match = product.serial?.match(/^([A-Za-z]+)-(\d+)$/);
     if (match) serialMax.set(match[1].toUpperCase(), Math.max(serialMax.get(match[1].toUpperCase()) ?? 0, parseInt(match[2], 10)));
   }
-  const serialSuggestions = [...serialMax.entries()].map(([prefix, max]) => ({ prefix, next: `${prefix}-${String(max + 1).padStart(3, "0")}` }));
+  const series = await getSeries();
+  const nextByPrefix = Object.fromEntries([...serialMax.entries()].map(([prefix, max]) => [prefix, `${prefix}-${String(max + 1).padStart(3, "0")}`]));
   const basePath = selectedCategory ? `/admin/products?category=${encodeURIComponent(selectedCategory.id)}` : "/admin/products";
   const querySeparator = selectedCategory ? "&" : "?";
 
@@ -59,7 +60,7 @@ export default async function ProductsAdmin({
           <label className="text-xs text-zinc-500">Ürün adı</label>
           <input name="name" required defaultValue={editing?.name ?? ""} className={input} />
         </div>
-        <SerialField suggestions={serialSuggestions} defaultValue={editing?.serial ?? ""} />
+        <SerialField series={series} nextByPrefix={nextByPrefix} defaultValue={editing?.serial ?? ""} />
         <CategoryPicker categories={categories} defaultValue={editing?.categoryId ?? selectedCategory?.id ?? ""} />
         <DescriptionAssistant defaultValue={editing?.description ?? ""} />
         <ProductMediaFields uploadsEnabled={cloudinaryConfigured()} existingImage={editing?.image ?? ""} defaultFeatured={editing?.featured ?? false} defaultCategoryId={editing?.categoryId ?? selectedCategory?.id ?? ""} productId={editing?.id} featuredProducts={allProducts.filter((product) => product.featured).map(({ id, name, categoryId, image }) => ({ id, name, categoryId, image }))} />

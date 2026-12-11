@@ -40,6 +40,7 @@ export type Store = {
   categories: Category[];
   products: Product[];
   posts: Post[];
+  series?: string[];
 };
 
 export type ActionResult = { error?: string; redirectTo?: string; success?: string };
