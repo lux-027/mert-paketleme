@@ -159,7 +159,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
       {drafts.length > 0 && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 text-sm shadow-md shadow-violet-500/25">✨</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 text-white shadow-md shadow-violet-500/25"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Z" /></svg></span>
             <div>
               <h2 className="text-sm font-bold text-zinc-900">Onay bekleyen taslaklar ({drafts.length})</h2>
               <p className="text-xs text-zinc-500">İnceleyin, düzenleyin veya “Yayınla” ile siteye alın. Beğenmezseniz “Yeniden üret”e geri bildirim yazın.</p>
