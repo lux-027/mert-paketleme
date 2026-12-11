@@ -101,7 +101,7 @@ export async function compressVideo(file: File, onProgress?: (percent: number) =
       "-i", input,
       "-vf", "scale='min(1280,iw)':-2",
       "-c:v", "libx264",
-      "-preset", "veryfast",
+      "-preset", "ultrafast",
       "-b:v", `${videoKbps}k`,
       "-maxrate", `${Math.floor(videoKbps * 1.5)}k`,
       "-bufsize", `${videoKbps * 2}k`,

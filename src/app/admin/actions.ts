@@ -65,6 +65,8 @@ export async function saveProductAction(data: FormData): Promise<ActionResult> {
     const name = text(data, "name", 160, true);
     const categoryId = text(data, "categoryId", 80, true);
     const description = text(data, "description", 10000);
+    const serial = text(data, "serial", 40).toUpperCase().replace(/\s+/g, "");
+    if (serial && !/^[A-Z0-9]+(-\d{1,6})?$/.test(serial)) throw new UserError("Seri numarası yalnızca harf, rakam ve tire içerebilir (örn. SRG-001).");
     const featured = data.get("featured") === "on";
     const [categories, products] = await Promise.all([getCategories(), getProducts()]);
     if (!categories.some((category) => category.id === categoryId)) throw new UserError("Geçerli bir kategori seçin.");
@@ -78,7 +80,7 @@ export async function saveProductAction(data: FormData): Promise<ActionResult> {
     const video = readMediaReceipt(data.get("videoUpload"), "video", email);
     await saveProduct({ id, name, nameEn: existing?.name === name ? existing.nameEn : "", categoryId, description,
       descriptionEn: existing?.description === description ? existing.descriptionEn : "", image: image ?? existing?.image ?? "", images,
-      video: video ?? (data.get("removeVideo") === "on" ? "" : existing?.video ?? ""), featured,
+      video: video ?? (data.get("removeVideo") === "on" ? "" : existing?.video ?? ""), featured, serial,
     }, text(data, "confirmedFeaturedId", 80) || undefined);
     revalidatePath("/", "layout");
     return { redirectTo: "/admin/products" };

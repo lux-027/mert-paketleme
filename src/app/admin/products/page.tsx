@@ -7,6 +7,7 @@ import ProductCategoryFilter from "@/components/ProductCategoryFilter";
 import ProductGalleryFields from "@/components/ProductGalleryFields";
 import ProductGallery from "@/components/ProductGallery";
 import DescriptionAssistant from "@/components/DescriptionAssistant";
+import SerialField from "@/components/SerialField";
 import { getCategories, getProducts } from "@/lib/store";
 import AdminForm from "@/components/AdminForm";
 import { cloudinaryConfigured } from "@/lib/cloudinary";
@@ -27,6 +28,12 @@ export default async function ProductsAdmin({
   const products = selectedCategory ? allProducts.filter((product) => product.categoryId === selectedCategory.id) : allProducts;
   const editing = allProducts.find((p) => p.id === edit);
   const viewing = !editing && create !== "1" ? allProducts.find((p) => p.id === view) : undefined;
+  const serialMax = new Map<string, number>();
+  for (const product of allProducts) {
+    const match = product.serial?.match(/^([A-Za-z]+)-(\d+)$/);
+    if (match) serialMax.set(match[1].toUpperCase(), Math.max(serialMax.get(match[1].toUpperCase()) ?? 0, parseInt(match[2], 10)));
+  }
+  const serialSuggestions = [...serialMax.entries()].map(([prefix, max]) => ({ prefix, next: `${prefix}-${String(max + 1).padStart(3, "0")}` }));
   const basePath = selectedCategory ? `/admin/products?category=${encodeURIComponent(selectedCategory.id)}` : "/admin/products";
   const querySeparator = selectedCategory ? "&" : "?";
 
@@ -52,6 +59,7 @@ export default async function ProductsAdmin({
           <label className="text-xs text-zinc-500">Ürün adı</label>
           <input name="name" required defaultValue={editing?.name ?? ""} className={input} />
         </div>
+        <SerialField suggestions={serialSuggestions} defaultValue={editing?.serial ?? ""} />
         <CategoryPicker categories={categories} defaultValue={editing?.categoryId ?? selectedCategory?.id ?? ""} />
         <DescriptionAssistant defaultValue={editing?.description ?? ""} />
         <ProductMediaFields uploadsEnabled={cloudinaryConfigured()} existingImage={editing?.image ?? ""} defaultFeatured={editing?.featured ?? false} defaultCategoryId={editing?.categoryId ?? selectedCategory?.id ?? ""} productId={editing?.id} featuredProducts={allProducts.filter((product) => product.featured).map(({ id, name, categoryId, image }) => ({ id, name, categoryId, image }))} />
@@ -66,7 +74,7 @@ export default async function ProductsAdmin({
             <p className="text-xs text-zinc-500">{categories.find((item) => item.id === viewing.categoryId)?.name ?? "Kategori bulunamadı"}</p>
             <h3 className="mt-2 break-words text-xl font-semibold leading-snug sm:text-2xl">{viewing.name}</h3>
             {viewing.featured && <span className="mt-3 inline-block rounded-full bg-zinc-950 px-3 py-1 text-[10px] font-semibold text-white">ÇOK SATAN</span>}
-            <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-xs"><div><dt className="text-zinc-400">Ürün no</dt><dd className="mt-1 font-medium">{viewing.id}</dd></div><div><dt className="text-zinc-400">Video</dt><dd className="mt-1 font-medium">{viewing.video ? "Mevcut" : "Eklenmedi"}</dd></div></dl>
+            <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-xs"><div><dt className="text-zinc-400">Ürün no</dt><dd className="mt-1 font-medium">{viewing.id}</dd></div><div><dt className="text-zinc-400">Seri No</dt><dd className="mt-1 font-medium">{viewing.serial || "—"}</dd></div><div><dt className="text-zinc-400">Video</dt><dd className="mt-1 font-medium">{viewing.video ? "Mevcut" : "Eklenmedi"}</dd></div></dl>
             <h4 className="mt-5 text-xs font-semibold uppercase tracking-wider text-zinc-400">Ürün açıklaması</h4>
             <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-zinc-600">{viewing.description || "Henüz açıklama eklenmedi."}</p>
             <div className="mt-6 flex flex-wrap gap-2"><Link href={`${basePath}${querySeparator}edit=${encodeURIComponent(viewing.id)}`} scroll={false} className="rounded-xl bg-zinc-950 px-4 py-3 text-xs font-semibold text-white hover:bg-zinc-800">Ürünü düzenle</Link><Link href={`/tr/urun/${viewing.slug}`} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-xs font-semibold hover:bg-zinc-100">Canlı sitede gör ↗</Link></div>
@@ -92,7 +100,7 @@ export default async function ProductsAdmin({
                   {p.featured && <span className="absolute left-1.5 top-1.5 rounded-full bg-zinc-950 px-2 py-1 text-[8px] font-semibold tracking-wide text-white sm:left-3 sm:top-3 sm:px-3 sm:py-1.5 sm:text-[9px]">ÇOK SATAN</span>}
                   {p.video && <span className="absolute bottom-1.5 right-1.5 rounded-lg bg-zinc-950/80 px-2 py-1 text-[8px] text-white sm:bottom-3 sm:right-3 sm:text-[10px]">Video mevcut</span>}
                 </div>
-                <div className="min-w-0 flex-1 p-3 sm:p-4"><p className="truncate text-[10px] text-zinc-400">{cat?.name ?? "Kategori bulunamadı"}</p><h3 className="mt-1.5 break-words text-xs font-semibold leading-5 text-zinc-950 sm:min-h-10 sm:text-sm lg:text-base">{p.name}</h3><div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 text-[9px] sm:mt-3 sm:pt-3 sm:text-[10px]"><span className="text-zinc-400">{new Set([p.image, ...(p.images ?? [])].filter(Boolean)).size} fotoğraf</span><span className="font-semibold text-zinc-700 group-hover:text-black">Detayları incele →</span></div></div>
+                <div className="min-w-0 flex-1 p-3 sm:p-4"><p className="truncate text-[10px] text-zinc-400">{cat?.name ?? "Kategori bulunamadı"}{p.serial ? ` · ${p.serial}` : ""}</p><h3 className="mt-1.5 break-words text-xs font-semibold leading-5 text-zinc-950 sm:min-h-10 sm:text-sm lg:text-base">{p.name}</h3><div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 text-[9px] sm:mt-3 sm:pt-3 sm:text-[10px]"><span className="text-zinc-400">{new Set([p.image, ...(p.images ?? [])].filter(Boolean)).size} fotoğraf</span><span className="font-semibold text-zinc-700 group-hover:text-black">Detayları incele →</span></div></div>
               </Link>
               <div className="mt-auto flex items-center gap-2 border-t border-zinc-100 bg-zinc-50 p-3">
                 <Link href={`${basePath}${querySeparator}edit=${encodeURIComponent(p.id)}`} scroll={false} className="flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-center text-xs font-semibold text-zinc-700 hover:bg-zinc-100">Düzenle</Link>

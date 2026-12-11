@@ -17,6 +17,7 @@ export type Product = {
   image: string;
   images?: string[];
   video?: string;
+  serial?: string;
   featured?: boolean;
 };
 
