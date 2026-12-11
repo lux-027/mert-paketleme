@@ -29,16 +29,25 @@ async function request(body: object, signal?: AbortSignal, timeout = 20000) {
   } finally { clearTimeout(timer); signal?.removeEventListener("abort", cancel); }
 }
 
-function transfer(url: string, body: FormData, report: (progress: FileProgress) => void, signal?: AbortSignal): Promise<void> {
+function transfer(url: string, body: FormData, report: (progress: FileProgress) => void, signal?: AbortSignal, timeoutMs = 300000): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(aborted()); return; }
     const xhr = new XMLHttpRequest();
     const cancel = () => xhr.abort();
     const finish = () => signal?.removeEventListener("abort", cancel);
     xhr.open("POST", url);
-    xhr.timeout = 300000;
+    xhr.timeout = timeoutMs;
     xhr.upload.onprogress = (event) => { if (event.lengthComputable) report({ stage: "uploading", percent: Math.round(event.loaded / event.total * 100) }); };
-    xhr.onload = () => { finish(); if (xhr.status >= 200 && xhr.status < 300) resolve(); else reject(new Error("Dosya Cloudinary’ye yüklenemedi. Hesap kotasını kontrol edip tekrar deneyin.")); };
+    xhr.onload = () => {
+      finish();
+      if (xhr.status >= 200 && xhr.status < 300) { resolve(); return; }
+      let message = "Dosya Cloudinary’ye yüklenemedi. Hesap kotasını kontrol edip tekrar deneyin.";
+      try {
+        const detail = JSON.parse(xhr.responseText || "{}")?.error?.message;
+        if (typeof detail === "string" && detail) message = `Cloudinary hatası: ${detail}`;
+      } catch { /* keep generic message */ }
+      reject(new Error(message));
+    };
     xhr.onerror = () => { finish(); reject(new Error("Dosya aktarımı kesildi. Bilgileriniz korunuyor; bağlantınızı kontrol edip yeniden deneyin.")); };
     xhr.ontimeout = () => { finish(); reject(new Error("Dosya yüklemesi zaman aşımına uğradı. Daha iyi bir bağlantıyla tekrar deneyin.")); };
     xhr.onabort = () => { finish(); reject(aborted()); };
@@ -62,7 +71,8 @@ async function upload(file: File, kind: "image" | "video", report: (progress: Fi
     body.set("file", file); body.set("api_key", signed.apiKey); body.set("signature", signed.signature);
     for (const [name, value] of Object.entries(signed.params)) body.set(name, String(value));
     report({ stage: "uploading", percent: 0 });
-    await transfer(signed.url, body, report, signal);
+    const timeoutMs = Math.max(300000, Math.ceil(file.size / (150 * 1024)) * 1000);
+    await transfer(signed.url, body, report, signal, timeoutMs);
     pending = { publicId: signed.params.public_id, kind };
     awaitingVerification.set(original, pending);
   }
@@ -87,8 +97,7 @@ export async function prepareMedia(data: FormData, status: (progress: UploadProg
     if (error) throw new Error(error);
   }
   for (const name of ["image", "gallery", "video"]) data.delete(name);
-  for (const [index, entry] of files.entries()) {
-    const [name, original] = entry;
+  const results = await Promise.all(files.map(async ([name, original], index) => {
     let file = original;
     const report = (progress: FileProgress) => status({ ...progress, index: index + 1, total: files.length, name: file.name });
     if (name === "video" && file.size > VIDEO_LIMIT) {
@@ -100,6 +109,7 @@ export async function prepareMedia(data: FormData, status: (progress: UploadProg
       if (file.size > VIDEO_LIMIT) throw new Error("Video sıkıştırıldı ancak hâlâ 100 MB sınırının üzerinde. Daha kısa veya düşük çözünürlüklü bir video seçin.");
     }
     const receipt = await upload(file, name === "video" ? "video" : "image", report, signal);
-    data.append(name === "gallery" ? "galleryUpload" : `${name}Upload`, receipt.token);
-  }
+    return { field: name === "gallery" ? "galleryUpload" : `${name}Upload`, token: receipt.token };
+  }));
+  for (const result of results) data.append(result.field, result.token);
 }
