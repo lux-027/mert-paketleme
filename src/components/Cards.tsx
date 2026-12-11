@@ -67,7 +67,7 @@ export function ProductCard({ product, locale, cta, horizontal = false }: { prod
       <div className={horizontal ? "flex min-w-0 flex-1 flex-col p-3 sm:p-5" : "p-4"}>
         {product.featured && <span className="mb-2 inline-block self-start rounded-full bg-zinc-950 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white">{locale === "en" ? "BEST SELLER" : "ÇOK SATAN"}</span>}
         <div className={`font-semibold group-hover:underline underline-offset-4 ${horizontal ? "break-words text-sm leading-5 sm:text-lg sm:leading-6" : ""}`}>{name}</div>
-        {horizontal && description && <p className="mt-2 hidden text-xs leading-relaxed text-zinc-500 sm:line-clamp-2 sm:text-sm">{description}</p>}
+        {horizontal && description && <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-zinc-500 sm:text-xs sm:line-clamp-3 sm:text-sm">{description}</p>}
         <div className={`text-zinc-400 flex items-center gap-1 ${horizontal ? "mt-auto pt-3 text-xs sm:text-sm" : "text-sm mt-2"}`}>
           {cta} <span className="group-hover:translate-x-1 transition-transform">→</span>
         </div>
