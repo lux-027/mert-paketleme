@@ -12,7 +12,7 @@ const input =
 function PostCard({ post, draft, locale }: { post: { id: string; slug: string; title: string; date: string; excerpt?: string; image?: string; tag?: string; status?: string }; draft: boolean; locale: string }) {
   return (
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm ${draft ? "border-amber-300" : "border-zinc-200"}`}>
-      <Link href={`/admin/blog?edit=${encodeURIComponent(post.id)}`} scroll={false} className="group block">
+      <Link href={`/admin/blog?view=${encodeURIComponent(post.id)}`} scroll={false} className="group block">
         <div className="relative h-28 overflow-hidden bg-zinc-100 sm:aspect-[16/9] sm:h-auto">
           {post.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -72,12 +72,13 @@ function PostCard({ post, draft, locale }: { post: { id: string; slug: string; t
   );
 }
 
-export default async function BlogAdmin({ searchParams }: { searchParams: Promise<{ edit?: string; new?: string }> }) {
-  const { edit, new: create } = await searchParams;
+export default async function BlogAdmin({ searchParams }: { searchParams: Promise<{ edit?: string; new?: string; view?: string }> }) {
+  const { edit, new: create, view } = await searchParams;
   const posts = await getAllPosts();
   const drafts = posts.filter((p) => p.status === "draft");
   const published = posts.filter((p) => p.status !== "draft");
   const editing = posts.find((p) => p.id === edit);
+  const viewing = !editing && create !== "1" ? posts.find((p) => p.id === view) : undefined;
   const images = blogImages();
   const today = new Date().toISOString().slice(0, 10);
 
@@ -113,7 +114,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
               <label className="text-xs text-zinc-500">Başlık (İngilizce — opsiyonel)</label>
               <input name="titleEn" defaultValue={editing?.titleEn ?? ""} className={input} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:col-span-2">
               <div>
                 <label className="text-xs text-zinc-500">Tarih</label>
                 <input name="date" type="date" defaultValue={editing?.date ?? today} className={input} />
@@ -153,6 +154,44 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
               Taslak olarak kaydet (onaylanmadan sitede görünmez)
             </label>
           </AdminForm>
+        </AdminEditor>
+      )}
+
+      {viewing && (
+        <AdminEditor editing title="Yazı önizleme" back="/admin/blog" wide>
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            {viewing.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={viewing.image} alt={viewing.title} className="aspect-[16/8] w-full object-cover" />
+            )}
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                {viewing.status === "draft" ? (
+                  <span className="rounded-full bg-amber-400 px-3 py-1 text-[10px] font-bold tracking-wide text-zinc-950">TASLAK</span>
+                ) : (
+                  <span className="rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold tracking-wide text-white">YAYINDA</span>
+                )}
+                {viewing.tag && <span className="rounded-full bg-zinc-950 px-3 py-1 text-[10px] font-semibold text-white">{viewing.tag}</span>}
+                <span className="text-xs text-zinc-400">{viewing.date}</span>
+              </div>
+              <h3 className="mt-3 break-words text-lg font-bold leading-snug text-zinc-950 sm:text-xl">{viewing.title}</h3>
+              {viewing.titleEn && viewing.titleEn !== viewing.title && <p className="mt-1 text-sm text-zinc-500">{viewing.titleEn}</p>}
+              {viewing.excerpt && <p className="mt-3 rounded-xl bg-zinc-50 p-3 text-sm italic leading-relaxed text-zinc-600">{viewing.excerpt}</p>}
+              <div className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-zinc-700">{viewing.content || "İçerik yok."}</div>
+              {viewing.contentEn && (
+                <details className="mt-5 border-t border-zinc-200 pt-4">
+                  <summary className="cursor-pointer text-xs font-semibold text-zinc-500 hover:text-zinc-800">İngilizce içerik</summary>
+                  <div className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-zinc-600">{viewing.contentEn}</div>
+                </details>
+              )}
+              <div className="mt-6 flex flex-wrap gap-2 border-t border-zinc-200 pt-4">
+                <Link href={`/admin/blog?edit=${encodeURIComponent(viewing.id)}`} scroll={false} className="rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800">Düzenle</Link>
+                {viewing.status !== "draft" && (
+                  <a href={`/tr/blog/${viewing.slug}`} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100">Sitede gör ↗</a>
+                )}
+              </div>
+            </div>
+          </div>
         </AdminEditor>
       )}
 
