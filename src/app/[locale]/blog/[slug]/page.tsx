@@ -83,14 +83,22 @@ export default async function PostPage({
             <Reveal key={p.id} delay={i * 80} className="h-full">
             <Link
               href={`/${locale}/blog/${p.slug}`}
-              className="border border-zinc-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
+              className="group border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
             >
+              {p.image && (
+                <div className="aspect-[16/9] overflow-hidden bg-zinc-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt={locale === "en" && p.titleEn ? p.titleEn : p.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+                </div>
+              )}
+              <div className="p-4 sm:p-6 flex flex-col flex-1">
               <div className="text-xs text-zinc-400">{p.date}</div>
               <div className="text-sm font-semibold mt-2 line-clamp-2">
                 {locale === "en" && p.titleEn ? p.titleEn : p.title}
               </div>
               <div className="text-xs sm:text-sm font-semibold mt-4 underline underline-offset-4">
                 {dict.blog.readMore}
+              </div>
               </div>
             </Link>
             </Reveal>

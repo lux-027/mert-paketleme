@@ -276,7 +276,7 @@ export default async function HomePage({
               <Link
                 key={post.id}
                 href={`/${locale}/blog/${post.slug}`}
-                className="bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-lg hover:border-zinc-300 transition-all"
+                className="group bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-lg hover:border-zinc-300 transition-all"
               >
                 {post.image && (
                   <div className="aspect-[16/9] overflow-hidden">
