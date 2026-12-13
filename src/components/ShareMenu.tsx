@@ -145,13 +145,13 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
         onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl border border-zinc-200 bg-white p-0 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
       >
-        <div className="bg-gradient-to-r from-sky-500 via-blue-500 to-blue-600 px-5 pb-4 pt-5 text-white">
+        <div className="bg-zinc-950 px-5 pb-4 pt-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">{icons.share}</span>
               <div>
                 <h2 className="text-sm font-bold">{t.share}</h2>
-                <p className="truncate text-[11px] text-blue-100">{title}</p>
+                <p className="truncate text-[11px] text-zinc-400">{title}</p>
               </div>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25">
