@@ -97,11 +97,12 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
 
   const nativeShare = async () => {
     const file = imageFile.current ?? (await shareImageFile());
+    const body = `${shareText}\n${url}`;
     if (file) {
-      const withImage: ShareData = { files: [file], title: shareText, text: shareText, url };
+      const withImage: ShareData = { files: [file], title: shareText, text: body, url };
       if (await tryShare(withImage)) return;
     }
-    const plain: ShareData = { title: shareText, text: shareText, url };
+    const plain: ShareData = { title: shareText, text: body, url };
     if (await tryShare(plain)) return;
     await copy();
   };
