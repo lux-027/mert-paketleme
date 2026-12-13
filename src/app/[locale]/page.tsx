@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getCategories, getProducts, getPosts } from "@/lib/store";
 import { organizationJsonLd, pageMetadata, seoCopy, localeUrl, SITE_URL } from "@/lib/seo";
-import ShareButtons from "@/components/ShareButtons";
+import ShareMenu from "@/components/ShareMenu";
 import { CategoryCard, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import CompanySections from "@/components/CompanySections";
@@ -86,9 +86,7 @@ export default async function HomePage({
             >
               {dict.hero.cta2}
             </Link>
-          </div>
-          <div className="mt-8">
-            <ShareButtons url={localeUrl(locale)} title={site.name} subtitle={dict.hero.subtitle} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} dark />
+            <ShareMenu url={localeUrl(locale)} title={site.name} subtitle={dict.hero.subtitle} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} dark />
           </div>
 
           {/* Stats */}

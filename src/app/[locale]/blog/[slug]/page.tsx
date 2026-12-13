@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDict, site } from "@/lib/i18n";
 import { getPost, getPosts } from "@/lib/store";
-import { articleJsonLd, localeUrl, metaDescription, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, articleJsonLd, localeUrl, metaDescription, pageMetadata, SITE_URL } from "@/lib/seo";
 import Reveal from "@/components/Reveal";
+import ShareMenu from "@/components/ShareMenu";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -72,6 +73,9 @@ export default async function PostPage({
       <div className="max-w-3xl mx-auto px-4 mt-10">
         <Reveal delay={100}>
           <p className="text-zinc-600 leading-relaxed text-lg whitespace-pre-line">{content}</p>
+        </Reveal>
+        <Reveal delay={150} className="mt-8">
+          <ShareMenu url={localeUrl(locale, `/blog/${post.slug}`)} title={title} subtitle={post.tag} image={absoluteUrl(post.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
         </Reveal>
       </div>
 

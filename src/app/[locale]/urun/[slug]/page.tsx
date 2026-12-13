@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getDict, site } from "@/lib/i18n";
 import { getProduct, getCategory, getProducts } from "@/lib/store";
 import { absoluteUrl, breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata, productJsonLd, SITE_URL } from "@/lib/seo";
-import ShareButtons from "@/components/ShareButtons";
+import ShareMenu from "@/components/ShareMenu";
 import { PlaceholderImage, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import ProductGallery from "@/components/ProductGallery";
@@ -84,17 +84,15 @@ export default async function ProductDetailPage({
             </div>
           )}
           <p className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-zinc-600 [overflow-wrap:anywhere] sm:mt-5 sm:text-base">{desc}</p>
-          <div className="mt-6 sm:mt-8">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
             <Link
               href={`/${locale}/iletisim`}
               className="inline-flex max-w-full items-center justify-center rounded-lg bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 sm:px-6"
             >
               {dict.hero.cta2}
             </Link>
-            <div className="mt-4 text-sm text-zinc-500">{site.phone}</div>
-          </div>
-          <div className="mt-6 border-t border-zinc-200 pt-5">
-            <ShareButtons url={canonical} title={name} subtitle={catName} image={absoluteUrl(product.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
+            <ShareMenu url={canonical} title={name} subtitle={catName} image={absoluteUrl(product.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
+            <div className="w-full text-sm text-zinc-500 sm:w-auto">{site.phone}</div>
           </div>
         </div>
         </Reveal>
