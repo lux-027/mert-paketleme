@@ -59,6 +59,16 @@ export default function Navbar({ locale, dict }: { locale: string; dict: Dict })
   const otherLocale = locale === "tr" ? "en" : "tr";
   const langHref = pathname.replace(`/${locale}`, `/${otherLocale}`);
 
+  const sharePage = async () => {
+    const url = window.location.href;
+    const shareData = { title: document.title, url };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch { /* user cancelled */ }
+    } else {
+      try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
+    }
+  };
+
   const links = [
     { href: `/${locale}`, label: dict.nav.home, icon: "m3 10 9-7 9 7v10H15v-7H9v7H3Z" },
     { href: `/${locale}/hakkimizda`, label: dict.nav.about, icon: "M4 21V3h12v18M16 9h4v12M8 7h4M8 11h4M8 15h4M2 21h20" },
@@ -106,6 +116,15 @@ export default function Navbar({ locale, dict }: { locale: string; dict: Dict })
                 {l.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={sharePage}
+              aria-label={locale === "en" ? "Share page" : "Sayfayı paylaş"}
+              title={locale === "en" ? "Share page" : "Sayfayı paylaş"}
+              className="flex items-center text-zinc-500 hover:text-zinc-950 transition-colors"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
+            </button>
             <Link
               href={langHref}
               className="flex items-center gap-2 border border-zinc-300 rounded-full px-3 py-1.5 text-xs font-semibold hover:border-zinc-950 hover:text-zinc-950 text-zinc-500 transition-colors"
@@ -119,15 +138,7 @@ export default function Navbar({ locale, dict }: { locale: string; dict: Dict })
           <button
             type="button"
             aria-label={locale === "en" ? "Share page" : "Sayfayı paylaş"}
-            onClick={async () => {
-              const url = window.location.href;
-              const shareData = { title: document.title, url };
-              if (navigator.share) {
-                try { await navigator.share(shareData); } catch { /* user cancelled */ }
-              } else {
-                try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
-              }
-            }}
+            onClick={sharePage}
             className="lg:hidden p-3 -mr-2 text-zinc-600 hover:text-zinc-950 transition-colors"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>
