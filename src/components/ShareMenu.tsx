@@ -7,12 +7,14 @@ const LABELS = {
     share: "Paylaş", copy: "Linki kopyala", copied: "Kopyalandı!", close: "Kapat",
     instagram: "Instagram",
     msgHint: "Bağlantı kopyalandı — Instagram'da story'ne ekleyebilir veya sohbete yapıştırabilirsin.",
+    igHint: "Link panoya kopyalandı — story'de link sticker'a yapıştır.",
     shared: "Paylaşım penceresi açıldı.",
   },
   en: {
     share: "Share", copy: "Copy link", copied: "Copied!", close: "Close",
     instagram: "Instagram",
     msgHint: "Link copied — you can add it to your Instagram story or paste it into a chat.",
+    igHint: "Link copied — paste it into the story's link sticker.",
     shared: "Share sheet opened.",
   },
 } as const;
@@ -109,9 +111,20 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
 
   const instagramShare = async () => {
     const body = `${shareText}\n${url}`;
+    await copyText(url);
+    const file = imageFile.current ?? (await shareImageFile());
+    if (file) {
+      const withImage: ShareData = { files: [file], title: shareText, text: body };
+      if (await tryShare(withImage)) {
+        setNote(t.igHint);
+        return;
+      }
+    }
     const data: ShareData = { title: shareText, text: body, url };
-    if (await tryShare(data)) return;
-    await copyText(body);
+    if (await tryShare(data)) {
+      setNote(t.igHint);
+      return;
+    }
     setNote(t.msgHint);
   };
 
