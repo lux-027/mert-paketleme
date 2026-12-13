@@ -3,8 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 
 const LABELS = {
-  tr: { share: "Paylaş", copy: "Linki kopyala", copied: "Kopyalandı!", story: "Instagram Story", preparing: "Görsel hazırlanıyor…", storyHint: "1080×1920 görsel inecek; Instagram story'ne ekleyebilirsin.", close: "Kapat" },
-  en: { share: "Share", copy: "Copy link", copied: "Copied!", story: "Instagram Story", preparing: "Preparing image…", storyHint: "A 1080×1920 image will download; you can add it to your Instagram story.", close: "Close" },
+  tr: {
+    share: "Paylaş", copy: "Linki kopyala", copied: "Kopyalandı!", close: "Kapat",
+    instagram: "Instagram", igStory: "Story olarak paylaş", igMessage: "Mesaj olarak gönder",
+    preparing: "Görsel hazırlanıyor…", storyHint: "1080×1920 görsel inecek; Instagram story'ne ekleyebilirsin.",
+    msgHint: "Başlık ve bağlantı kopyalandı — Instagram'da sohbete yapıştır.",
+  },
+  en: {
+    share: "Share", copy: "Copy link", copied: "Copied!", close: "Close",
+    instagram: "Instagram", igStory: "Share as story", igMessage: "Send as message",
+    preparing: "Preparing image…", storyHint: "A 1080×1920 image will download; you can add it to your Instagram story.",
+    msgHint: "Title and link copied — paste it into an Instagram chat.",
+  },
 } as const;
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -125,6 +135,7 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [igOpen, setIgOpen] = useState(false);
   const [note, setNote] = useState("");
   const shareText = `${title} — ${siteName}`;
   const encoded = encodeURIComponent(url);
@@ -159,6 +170,22 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
     }
   };
 
+  const sendInstagramMessage = async () => {
+    const text = `${shareText}\n${url}`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+    setNote(t.msgHint);
+  };
+
   const downloadStory = async () => {
     if (busy) return;
     setBusy(true);
@@ -185,7 +212,7 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => { setIgOpen(false); setNote(""); setOpen(true); }}
         className={dark
           ? "inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 sm:text-sm"
           : "inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 sm:text-sm"}
@@ -223,12 +250,24 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
           <button type="button" onClick={copy} className={item}>
             <span className={iconWrap}>{icons.copy}</span> {copied ? t.copied : t.copy}
           </button>
-          <button type="button" onClick={downloadStory} disabled={busy} className={`${item} disabled:opacity-60`}>
-            <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>
-              {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" /> : icons.instagram}
-            </span>
-            {busy ? t.preparing : t.story}
+          <button type="button" onClick={() => setIgOpen((value) => !value)} className={item}>
+            <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+            {t.instagram}
           </button>
+          {igOpen && (
+            <div className="grid gap-2 rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50/60 to-amber-50/60 p-2">
+              <button type="button" onClick={downloadStory} disabled={busy} className={`${item} border-fuchsia-200 disabled:opacity-60`}>
+                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>
+                  {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" /> : icons.instagram}
+                </span>
+                {busy ? t.preparing : t.igStory}
+              </button>
+              <button type="button" onClick={sendInstagramMessage} className={`${item} border-fuchsia-200`}>
+                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+                {t.igMessage}
+              </button>
+            </div>
+          )}
         </div>
         {note && <p role="status" className="mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-[11px] leading-relaxed text-zinc-600">{note}</p>}
       </dialog>
