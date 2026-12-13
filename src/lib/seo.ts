@@ -120,7 +120,7 @@ export function pageMetadata({
     ["x-default", localeUrl("tr", path)],
   ]);
   const hasCustomImage = Boolean(image);
-  const ogImage = absoluteUrl(image ?? "/m-mark.png");
+  const ogImage = absoluteUrl(image ?? "/og-default.png");
   const ogTitle = typeof title === "string" ? title : site.name;
   return {
     title,

@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 const LABELS = {
   tr: {
     share: "Paylaş", copy: "Linki kopyala", copied: "Kopyalandı!", close: "Kapat",
-    instagram: "Instagram", igStory: "Story'ye gönder", igMessage: "Mesaj olarak gönder",
+    instagram: "Instagram",
     msgHint: "Bağlantı kopyalandı — Instagram'da story'ne ekleyebilir veya sohbete yapıştırabilirsin.",
     shared: "Paylaşım penceresi açıldı.",
   },
   en: {
     share: "Share", copy: "Copy link", copied: "Copied!", close: "Close",
-    instagram: "Instagram", igStory: "Send to story", igMessage: "Send as message",
+    instagram: "Instagram",
     msgHint: "Link copied — you can add it to your Instagram story or paste it into a chat.",
     shared: "Share sheet opened.",
   },
@@ -26,14 +26,13 @@ const icons = {
   instagram: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>,
 };
 
-export default function ShareMenu({ url, title, siteName, locale = "tr", dark = false }: { url: string; title: string; subtitle?: string; image?: string; siteName: string; domain: string; locale?: string; dark?: boolean }) {
+export default function ShareMenu({ url, title, siteName, locale = "tr", dark = false, image }: { url: string; title: string; subtitle?: string; image?: string; siteName: string; domain: string; locale?: string; dark?: boolean }) {
   const t = LABELS[locale === "en" ? "en" : "tr"];
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [igOpen, setIgOpen] = useState(false);
   const [note, setNote] = useState("");
-  const shareText = `${title} — ${siteName}`;
+  const shareText = title.toLocaleLowerCase().includes(siteName.toLocaleLowerCase()) ? title : `${title} — ${siteName}`;
   const encoded = encodeURIComponent(url);
 
   useEffect(() => {
@@ -62,10 +61,27 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const shareImageFile = async (): Promise<File | null> => {
+    if (!image) return null;
+    try {
+      const response = await fetch(image);
+      if (!response.ok) return null;
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) return null;
+      const ext = blob.type.split("/")[1]?.split("+")[0] || "jpg";
+      return new File([blob], `paylasim.${ext}`, { type: blob.type });
+    } catch {
+      return null;
+    }
+  };
+
   const nativeShare = async () => {
-    if (navigator.share) {
+    const file = await shareImageFile();
+    const withImage = file ? { files: [file], title: shareText, text: shareText, url } : null;
+    const plain = { title: shareText, text: shareText, url };
+    if (navigator.canShare?.(withImage ?? plain)) {
       try {
-        await navigator.share({ title: shareText, text: shareText, url });
+        await navigator.share(withImage ?? plain);
         setNote(t.shared);
         return;
       } catch { /* user cancelled */ }
@@ -75,19 +91,6 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
 
   const sendInstagramMessage = async () => {
     await copyText(`${shareText}\n${url}`);
-    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-    setNote(t.msgHint);
-  };
-
-  const sendInstagramStory = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: shareText, text: shareText, url });
-        setNote(t.shared);
-        return;
-      } catch { /* fall through to copy */ }
-    }
-    await copyText(url);
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
     setNote(t.msgHint);
   };
@@ -107,7 +110,7 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     <>
       <button
         type="button"
-        onClick={() => { setIgOpen(false); setNote(""); setOpen(true); }}
+        onClick={() => { setNote(""); setOpen(true); }}
         className={dark
           ? "inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 sm:text-sm"
           : "inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 sm:text-sm"}
@@ -137,6 +140,10 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
           </div>
         </div>
         <div className="grid gap-2 p-4">
+          <button type="button" onClick={sendInstagramMessage} className={item}>
+            <span className={chip(brand.instagram)}>{icons.instagram}</span>
+            Instagram
+          </button>
           <a href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
             <span className={chip(brand.whatsapp)}>{icons.whatsapp}</span> WhatsApp
           </a>
@@ -152,22 +159,6 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
           <button type="button" onClick={copy} className={item}>
             <span className={chip(brand.copy)}>{icons.copy}</span> {copied ? t.copied : t.copy}
           </button>
-          <button type="button" onClick={() => setIgOpen((value) => !value)} className={item}>
-            <span className={chip(brand.instagram)}>{icons.instagram}</span>
-            {t.instagram}
-          </button>
-          {igOpen && (
-            <div className="grid gap-2 rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50/60 to-amber-50/60 p-2">
-              <button type="button" onClick={sendInstagramStory} className={`${item} border-fuchsia-200`}>
-                <span className={chip(brand.instagram)}>{icons.instagram}</span>
-                {t.igStory}
-              </button>
-              <button type="button" onClick={sendInstagramMessage} className={`${item} border-fuchsia-200`}>
-                <span className={chip(brand.instagram)}>{icons.instagram}</span>
-                {t.igMessage}
-              </button>
-            </div>
-          )}
         </div>
         {note && <p role="status" className="mx-4 mb-4 mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-[11px] leading-relaxed text-zinc-600">{note}</p>}
       </dialog>

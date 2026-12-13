@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     siteName: "Mert Paketleme Makinaları",
     locale: "tr_TR",
     type: "website",
-    images: [{ url: "/m-mark.png", alt: "Mert Paketleme Makinaları" }],
+    images: [{ url: "/og-default.png", alt: "Mert Paketleme Makinaları" }],
   },
   twitter: { card: "summary" },
   verification: process.env.GOOGLE_SITE_VERIFICATION
