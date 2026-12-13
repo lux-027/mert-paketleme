@@ -106,12 +106,6 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     await copy();
   };
 
-  const sendInstagramMessage = async () => {
-    await copyText(`${shareText}\n${url}`);
-    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-    setNote(t.msgHint);
-  };
-
   const item = "group flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 hover:shadow-sm";
   const chip = (extra: string) => `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${extra}`;
   const brand = {
@@ -157,7 +151,7 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
           </div>
         </div>
         <div className="grid gap-2 p-4">
-          <button type="button" onClick={sendInstagramMessage} className={item}>
+          <button type="button" onClick={nativeShare} className={item}>
             <span className={chip(brand.instagram)}>{icons.instagram}</span>
             Instagram
           </button>
