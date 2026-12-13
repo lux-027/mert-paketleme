@@ -64,7 +64,7 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
   const shareImageFile = async (): Promise<File | null> => {
     if (!image) return null;
     try {
-      const response = await fetch(image);
+      const response = await fetch(image, { cache: "no-store" });
       if (!response.ok) return null;
       const blob = await response.blob();
       if (!blob.type.startsWith("image/")) return null;
@@ -75,17 +75,27 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     }
   };
 
+  const tryShare = async (data: ShareData): Promise<boolean> => {
+    if (typeof navigator.share !== "function") return false;
+    if (typeof navigator.canShare === "function" && !navigator.canShare(data)) return false;
+    try {
+      await navigator.share(data);
+      setNote(t.shared);
+      return true;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return true;
+      return false;
+    }
+  };
+
   const nativeShare = async () => {
     const file = await shareImageFile();
-    const withImage = file ? { files: [file], title: shareText, text: shareText, url } : null;
-    const plain = { title: shareText, text: shareText, url };
-    if (navigator.canShare?.(withImage ?? plain)) {
-      try {
-        await navigator.share(withImage ?? plain);
-        setNote(t.shared);
-        return;
-      } catch { /* user cancelled */ }
+    if (file) {
+      const withImage: ShareData = { files: [file], title: shareText, text: shareText, url };
+      if (await tryShare(withImage)) return;
     }
+    const plain: ShareData = { title: shareText, text: shareText, url };
+    if (await tryShare(plain)) return;
     await copy();
   };
 
