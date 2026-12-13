@@ -7,7 +7,7 @@ const STEPS = [
   "Konu belirleniyor",
   "Türkçe içerik yazılıyor",
   "İngilizce çeviri hazırlanıyor",
-  "Görsel eşleştiriliyor",
+  "Görsel üretiliyor",
   "Taslak kaydediliyor",
 ];
 

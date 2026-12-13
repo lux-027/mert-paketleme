@@ -475,7 +475,7 @@ test('mobile product galleries constrain the main image and scroll thumbnails lo
 
 test('product detail grid shrinks its columns instead of widening the mobile viewport', async () => {
   const product = { id: 'p1', slug: 'machine', name: 'LongMachineName'.repeat(15), image: '/cover.jpg', images: ['/detail.jpg'], categoryId: 'c1', description: 'Description'.repeat(50) };
-  const page = load('src/app/[locale]/urun/[slug]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Unexpected missing product'); } }, '@/lib/i18n': { getDict: () => ({ nav: { home: 'Ana Sayfa' }, products: { relatedCategory: 'Kategori' }, hero: { cta2: 'İletişim' } }), site: { phone: '000' } }, '@/lib/store': { getProduct: async () => product, getCategory: async () => ({ id: 'c1', name: 'Machines', slug: 'machines' }), getProducts: async () => [] }, '@/components/Cards': { PlaceholderImage: 'placeholder', ProductCard: 'product-card' }, '@/components/Reveal': 'reveal', '@/components/ProductGallery': 'product-gallery', '@/lib/seo': { breadcrumbJsonLd: () => ({}), localeUrl: (locale, path = '') => `/${locale}${path}`, metaDescription: (text) => text, pageMetadata: () => ({}), productJsonLd: () => ({}) } });
+  const page = load('src/app/[locale]/urun/[slug]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Unexpected missing product'); } }, '@/lib/i18n': { getDict: () => ({ nav: { home: 'Ana Sayfa' }, products: { relatedCategory: 'Kategori' }, hero: { cta2: 'İletişim' } }), site: { phone: '000' } }, '@/lib/store': { getProduct: async () => product, getCategory: async () => ({ id: 'c1', name: 'Machines', slug: 'machines' }), getProducts: async () => [] }, '@/components/Cards': { PlaceholderImage: 'placeholder', ProductCard: 'product-card' }, '@/components/Reveal': 'reveal', '@/components/ProductGallery': 'product-gallery', '@/components/ShareButtons': 'share-buttons', '@/lib/seo': { absoluteUrl: (url) => url, breadcrumbJsonLd: () => ({}), localeUrl: (locale, path = '') => `/${locale}${path}`, metaDescription: (text) => text, pageMetadata: () => ({}), productJsonLd: () => ({}), SITE_URL: 'https://mertpaketleme.com' } });
   const tree = await page.default({ params: Promise.resolve({ locale: 'tr', slug: 'machine' }) });
   const grid = elements(tree).find((node) => node.props?.className?.includes('md:grid-cols-2'));
   assert.match(grid.props.className, /grid-cols-1/); assert.match(grid.props.className, /min-w-0/);
@@ -628,6 +628,7 @@ test('AI blog output is validated and falls back to safe defaults', () => {
     fs: { readdirSync: () => ['a.webp'] },
     './store': { slugify: (text) => text.toLowerCase().replace(/\s+/g, '-') },
     './i18n': { site: { name: 'Mert', phone: '0' } },
+    './cloudinary': { uploadGeneratedImage: async () => null },
   });
   const images = ['/blog/a.webp'];
   const ok = generator.parseGeneratedPost('```json\n{"title":"Başlık","content":"İçerik","tag":"Sektör","image":"/blog/a.webp"}\n```', images);

@@ -56,6 +56,24 @@ export async function verifyUpload(publicId: string, kind: MediaKind, owner: str
   return { url: receipt.url, token: `${payload}.${signReceipt(payload)}` };
 }
 
+export async function uploadGeneratedImage(base64: string, mime: string): Promise<string | null> {
+  if (!cloudinaryConfigured()) return null;
+  try {
+    const signed = signUpload("image");
+    const body = new FormData();
+    body.set("file", new Blob([Buffer.from(base64, "base64")], { type: mime || "image/png" }), "blog-cover.png");
+    body.set("api_key", signed.apiKey);
+    body.set("signature", signed.signature);
+    for (const [name, value] of Object.entries(signed.params)) body.set(name, String(value));
+    const response = await fetch(signed.url, { method: "POST", body, signal: AbortSignal.timeout(60000) });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return typeof data?.secure_url === "string" ? data.secure_url : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readMediaReceipt(value: FormDataEntryValue | null, kind: MediaKind, owner: string): string | null {
   if (!value) return null;
   if (typeof value !== "string" || value.length > 12000) throw new UserError("Dosya doğrulaması geçersiz. Dosyayı yeniden seçin.");

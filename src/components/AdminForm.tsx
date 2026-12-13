@@ -30,8 +30,9 @@ export default function AdminForm({ action, children, className, id, confirmMess
   const cancel = () => { if (progressRef.current.stage !== "saving" && progressRef.current.stage !== "complete") controller.current?.abort(); };
   return <form id={formId} method="post" className={className} aria-busy={pending || preparing} onSubmit={async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
     if (inFlight.current || preparing || submitDisabled || (confirmMessage && !(await siteConfirm(confirmMessage)))) return;
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
     const activeController = new AbortController();
     controller.current = activeController;
     inFlight.current = true;

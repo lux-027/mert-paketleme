@@ -57,6 +57,20 @@
       "categoryId": "7",
       "serial": "SDP-001",
       "slug": "sivi-dolum"
+    },
+    {
+      "nameEn": "",
+      "description": "",
+      "descriptionEn": "",
+      "image": "",
+      "images": [],
+      "video": "",
+      "featured": false,
+      "id": "2",
+      "name": "ıj",
+      "categoryId": "5",
+      "serial": "SDP-002",
+      "slug": "ij"
     }
   ],
   "posts": [
@@ -152,5 +166,8 @@
       "tag": "Teknik",
       "status": "draft"
     }
+  ],
+  "series": [
+    "SDP"
   ]
 }

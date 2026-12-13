@@ -30,7 +30,8 @@ export async function POST(request: Request) {
       if (target.status !== "draft") return json({ error: "Yalnızca taslak yazılar yeniden üretilebilir. Yayınlanmış yazıyı düzenleyin." }, 400);
     }
     const avoidTitles = posts.filter((post) => post.id !== postId).map((post) => post.title);
-    const generated = await generateBlogPost({ feedback, avoidTitles });
+    const existing = target ? { title: target.title, titleEn: target.titleEn, excerpt: target.excerpt, excerptEn: target.excerptEn, content: target.content, contentEn: target.contentEn, tag: target.tag, image: target.image } : undefined;
+    const generated = await generateBlogPost({ feedback, avoidTitles, existing });
     const draft = draftPostFromGenerated(generated, posts, postId || undefined);
     const saved = await savePost({ ...draft, titleEn: draft.titleEn, excerptEn: draft.excerptEn, contentEn: draft.contentEn });
     return json({ success: postId ? "Taslak yeniden üretildi." : "Yeni taslak oluşturuldu.", id: saved.id });

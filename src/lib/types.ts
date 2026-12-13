@@ -32,6 +32,7 @@ export type Post = {
   content: string;
   contentEn?: string;
   image?: string;
+  imagePrompt?: string;
   tag?: string;
   status?: "draft" | "published";
 };

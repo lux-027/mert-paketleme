@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { slugify } from "./store";
 import { site } from "./i18n";
+import { uploadGeneratedImage } from "./cloudinary";
 import type { Post } from "./types";
 
 export const BLOG_TAGS = ["Rehber", "Sektör", "Teknik", "Haber", "Bakım"] as const;
@@ -36,7 +37,7 @@ Kurallar:
 - İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi).
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
-- image alanı yalnızca verilen görsel listesinden içeriğe en uygun olanın tam yolunu alsın.
+- imagePrompt alanı İngilizce olsun; yazıya uygun profesyonel bir kapak fotoğrafı tarifi yaz (nesne, ortam, ışık, renk; 15-25 kelime). Metin, logo, filigran veya marka ismi olmasın.
 - Çıktı YALNIZCA geçerli JSON olsun; başka hiçbir metin, açıklama veya kod bloğu yazma.`;
 
 type GeneratedPost = {
@@ -48,6 +49,7 @@ type GeneratedPost = {
   contentEn: string;
   tag: string;
   image: string;
+  imagePrompt: string;
 };
 
 function str(value: unknown, max: number): string {
@@ -79,10 +81,42 @@ export function parseGeneratedPost(raw: string, images: string[]): GeneratedPost
     contentEn: str(data.contentEn, 20000) || content,
     tag,
     image,
+    imagePrompt: str(data.imagePrompt, 400),
   };
 }
 
-export async function generateBlogPost({ feedback, avoidTitles = [] }: { feedback?: string; avoidTitles?: string[] }): Promise<GeneratedPost> {
+const IMAGE_WORDS = /görsel|resim|foto|image|kapak|picture|photo/i;
+
+async function generateCoverImage(prompt: string): Promise<string | null> {
+  const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!key) return null;
+  const models = process.env.GEMINI_IMAGE_MODEL
+    ? [process.env.GEMINI_IMAGE_MODEL]
+    : ["gemini-2.5-flash-image", "gemini-2.0-flash-preview-image-generation"];
+  for (const model of models) {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Professional blog cover photograph, 16:9 composition, clean modern industrial style, no text, no watermark, no logo. Subject: ${prompt}` }] }],
+        }),
+        signal: AbortSignal.timeout(90000),
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const part = (data?.candidates?.[0]?.content?.parts ?? []).find((item: { inlineData?: { data?: string } }) => item.inlineData?.data);
+      if (!part?.inlineData?.data) continue;
+      const url = await uploadGeneratedImage(part.inlineData.data, part.inlineData.mimeType || "image/png");
+      if (url) return url;
+    } catch {
+      // try next model
+    }
+  }
+  return null;
+}
+
+export async function generateBlogPost({ feedback, avoidTitles = [], existing }: { feedback?: string; avoidTitles?: string[]; existing?: { title: string; titleEn?: string; excerpt?: string; excerptEn?: string; content?: string; contentEn?: string; tag?: string; image?: string } }): Promise<GeneratedPost> {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY tanımlı değil.");
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
@@ -90,11 +124,13 @@ export async function generateBlogPost({ feedback, avoidTitles = [] }: { feedbac
   const lines = [
     SYSTEM_PROMPT,
     "",
+    existing ? `MEVCUT YAZI (JSON): ${JSON.stringify(existing)}` : "",
+    existing ? "GÖREV: Bu mevcut taslağı verilen geri bildirime göre güncelle. Geri bildirimde belirtilmeyen hiçbir alanı değiştirme; kullanıcının elle yaptığı düzenlemeleri aynen koru. Yalnızca istenen düzeltmeleri uygula ve tüm alanları eksiksiz JSON olarak döndür." : "",
     `Kullanılabilir görseller: ${images.join(", ")}`,
     avoidTitles.length ? `Şu başlıklarla aynı veya çok benzer yazma: ${avoidTitles.slice(0, 15).join(" | ")}` : "",
     feedback ? `Önceki taslak için geri bildirim (mutlaka dikkate al): ${feedback.slice(0, 1000)}` : "",
     "",
-    'Şimdi JSON üret: {"title","titleEn","excerpt","excerptEn","content","contentEn","tag","image"}',
+    'Şimdi JSON üret: {"title","titleEn","excerpt","excerptEn","content","contentEn","tag","imagePrompt"}',
   ].filter(Boolean);
   let lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -117,8 +153,18 @@ export async function generateBlogPost({ feedback, avoidTitles = [] }: { feedbac
       const parts = data?.candidates?.[0]?.content?.parts ?? [];
       const text = parts.filter((part: { thought?: boolean }) => part.thought !== true).map((part: { text?: string }) => part.text || "").join("");
       const post = parseGeneratedPost(text, images);
-      if (post) return post;
-      lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
+      if (!post) {
+        lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
+        continue;
+      }
+      if (existing?.image && feedback && !IMAGE_WORDS.test(feedback)) {
+        post.image = existing.image;
+        return post;
+      }
+      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`);
+      if (cover) post.image = cover;
+      else if (existing?.image) post.image = existing.image;
+      return post;
     } catch (error) {
       lastError = error instanceof Error && error.name === "TimeoutError" ? "AI yanıtı zaman aşımına uğradı." : "AI servisine ulaşılamadı.";
       if (lastError.includes("zaman aşım")) break;
@@ -142,6 +188,7 @@ export function draftPostFromGenerated(post: GeneratedPost, existing: Post[], id
     content: post.content,
     contentEn: post.contentEn,
     image: post.image,
+    imagePrompt: post.imagePrompt,
     tag: post.tag,
     status: "draft",
   };

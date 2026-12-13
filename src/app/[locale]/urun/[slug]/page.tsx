@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDict, site } from "@/lib/i18n";
 import { getProduct, getCategory, getProducts } from "@/lib/store";
-import { breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata, productJsonLd } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata, productJsonLd, SITE_URL } from "@/lib/seo";
+import ShareButtons from "@/components/ShareButtons";
 import { PlaceholderImage, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import ProductGallery from "@/components/ProductGallery";
@@ -91,6 +92,9 @@ export default async function ProductDetailPage({
               {dict.hero.cta2}
             </Link>
             <div className="mt-4 text-sm text-zinc-500">{site.phone}</div>
+          </div>
+          <div className="mt-6 border-t border-zinc-200 pt-5">
+            <ShareButtons url={canonical} title={name} subtitle={catName} image={absoluteUrl(product.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
           </div>
         </div>
         </Reveal>
