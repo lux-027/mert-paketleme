@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getCategories, getProducts, getPosts } from "@/lib/store";
-import { organizationJsonLd, pageMetadata, seoCopy, localeUrl, SITE_URL } from "@/lib/seo";
-import ShareMenu from "@/components/ShareMenu";
+import { organizationJsonLd, pageMetadata, seoCopy } from "@/lib/seo";
 import { CategoryCard, ProductCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import CompanySections from "@/components/CompanySections";
@@ -80,13 +79,6 @@ export default async function HomePage({
             >
               {dict.hero.cta}
             </Link>
-            <Link
-              href={`/${locale}/iletisim`}
-              className="border border-zinc-700 hover:border-white font-semibold px-5 py-2.5 text-sm rounded-lg transition-colors"
-            >
-              {dict.hero.cta2}
-            </Link>
-            <ShareMenu url={localeUrl(locale)} title={site.name} subtitle={dict.hero.subtitle} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} dark />
           </div>
 
           {/* Stats */}
