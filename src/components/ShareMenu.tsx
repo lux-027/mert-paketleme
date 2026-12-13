@@ -92,8 +92,16 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     setNote(t.msgHint);
   };
 
-  const item = "flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50";
-  const iconWrap = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white";
+  const item = "group flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-all hover:border-zinc-300 hover:bg-zinc-50 hover:shadow-sm";
+  const chip = (extra: string) => `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${extra}`;
+  const brand = {
+    whatsapp: "bg-[#25D366]/15 text-[#128C7E]",
+    facebook: "bg-[#1877F2]/12 text-[#1877F2]",
+    x: "bg-zinc-950 text-white",
+    share: "bg-zinc-100 text-zinc-700",
+    copy: "bg-zinc-100 text-zinc-700",
+    instagram: "bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-white shadow-sm shadow-rose-500/30",
+  };
 
   return (
     <>
@@ -112,49 +120,56 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
         aria-label={t.share}
         onCancel={() => setOpen(false)}
         onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl border border-zinc-200 bg-white p-0 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-950">{t.share}</h2>
-          <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4"><path d="m6 6 12 12M6 18 18 6" /></svg>
-          </button>
+        <div className="bg-gradient-to-r from-sky-500 via-blue-500 to-blue-600 px-5 pb-4 pt-5 text-white">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">{icons.share}</span>
+              <div>
+                <h2 className="text-sm font-bold">{t.share}</h2>
+                <p className="truncate text-[11px] text-blue-100">{title}</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-4 w-4"><path d="m6 6 12 12M6 18 18 6" /></svg>
+            </button>
+          </div>
         </div>
-        <p className="mt-1 truncate text-xs text-zinc-500">{title}</p>
-        <div className="mt-4 grid gap-2">
+        <div className="grid gap-2 p-4">
           <a href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
-            <span className={iconWrap}>{icons.whatsapp}</span> WhatsApp
+            <span className={chip(brand.whatsapp)}>{icons.whatsapp}</span> WhatsApp
           </a>
           <a href={`https://www.facebook.com/sharer/sharer.php?u=${encoded}`} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
-            <span className={iconWrap}>{icons.facebook}</span> Facebook
+            <span className={chip(brand.facebook)}>{icons.facebook}</span> Facebook
           </a>
           <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encoded}`} target="_blank" rel="noopener noreferrer" className={item} onClick={() => setOpen(false)}>
-            <span className={iconWrap}>{icons.x}</span> X
+            <span className={chip(brand.x)}>{icons.x}</span> X
           </a>
           <button type="button" onClick={nativeShare} className={item}>
-            <span className={iconWrap}>{icons.share}</span> {locale === "en" ? "More apps…" : "Diğer uygulamalar…"}
+            <span className={chip(brand.share)}>{icons.share}</span> {locale === "en" ? "More apps…" : "Diğer uygulamalar…"}
           </button>
           <button type="button" onClick={copy} className={item}>
-            <span className={iconWrap}>{icons.copy}</span> {copied ? t.copied : t.copy}
+            <span className={chip(brand.copy)}>{icons.copy}</span> {copied ? t.copied : t.copy}
           </button>
           <button type="button" onClick={() => setIgOpen((value) => !value)} className={item}>
-            <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+            <span className={chip(brand.instagram)}>{icons.instagram}</span>
             {t.instagram}
           </button>
           {igOpen && (
             <div className="grid gap-2 rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50/60 to-amber-50/60 p-2">
               <button type="button" onClick={sendInstagramStory} className={`${item} border-fuchsia-200`}>
-                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+                <span className={chip(brand.instagram)}>{icons.instagram}</span>
                 {t.igStory}
               </button>
               <button type="button" onClick={sendInstagramMessage} className={`${item} border-fuchsia-200`}>
-                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+                <span className={chip(brand.instagram)}>{icons.instagram}</span>
                 {t.igMessage}
               </button>
             </div>
           )}
         </div>
-        {note && <p role="status" className="mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-[11px] leading-relaxed text-zinc-600">{note}</p>}
+        {note && <p role="status" className="mx-4 mb-4 mt-3 rounded-lg bg-zinc-50 px-3 py-2 text-[11px] leading-relaxed text-zinc-600">{note}</p>}
       </dialog>
     </>
   );
