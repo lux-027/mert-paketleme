@@ -5,120 +5,17 @@ import { useEffect, useRef, useState } from "react";
 const LABELS = {
   tr: {
     share: "Paylaş", copy: "Linki kopyala", copied: "Kopyalandı!", close: "Kapat",
-    instagram: "Instagram", igStory: "Story olarak paylaş", igMessage: "Mesaj olarak gönder",
-    preparing: "Görsel hazırlanıyor…", storyHint: "1080×1920 görsel inecek; Instagram story'ne ekleyebilirsin.",
-    msgHint: "Başlık ve bağlantı kopyalandı — Instagram'da sohbete yapıştır.",
+    instagram: "Instagram", igStory: "Story'ye gönder", igMessage: "Mesaj olarak gönder",
+    msgHint: "Bağlantı kopyalandı — Instagram'da story'ne ekleyebilir veya sohbete yapıştırabilirsin.",
+    shared: "Paylaşım penceresi açıldı.",
   },
   en: {
     share: "Share", copy: "Copy link", copied: "Copied!", close: "Close",
-    instagram: "Instagram", igStory: "Share as story", igMessage: "Send as message",
-    preparing: "Preparing image…", storyHint: "A 1080×1920 image will download; you can add it to your Instagram story.",
-    msgHint: "Title and link copied — paste it into an Instagram chat.",
+    instagram: "Instagram", igStory: "Send to story", igMessage: "Send as message",
+    msgHint: "Link copied — you can add it to your Instagram story or paste it into a chat.",
+    shared: "Share sheet opened.",
   },
 } as const;
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    const timer = setTimeout(() => resolve(null), 15000);
-    img.onload = () => { clearTimeout(timer); resolve(img); };
-    img.onerror = () => { clearTimeout(timer); resolve(null); };
-    img.src = src;
-  });
-}
-
-function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-async function storyImage({ title, subtitle, image, siteName, domain }: { title: string; subtitle?: string; image?: string; siteName: string; domain: string }): Promise<Blob | null> {
-  const W = 1080;
-  const H = 1920;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#18181b");
-  bg.addColorStop(1, "#09090b");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.42, 620);
-  glow.addColorStop(0, "rgba(255,255,255,0.08)");
-  glow.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#fafafa";
-  ctx.font = "700 44px Arial, sans-serif";
-  const brand = siteName.toLocaleUpperCase("tr-TR");
-  ctx.fillText(brand.split("").join(" "), W / 2, 150);
-  ctx.fillStyle = "#a1a1aa";
-  ctx.font = "500 30px Arial, sans-serif";
-  ctx.fillText(domain, W / 2, 196);
-
-  const photo = image ? await loadImage(image) : null;
-  const cardX = 90;
-  const cardY = 300;
-  const cardW = W - 180;
-  const cardH = photo ? 1040 : 560;
-  ctx.save();
-  ctx.beginPath();
-  if (typeof ctx.roundRect === "function") ctx.roundRect(cardX, cardY, cardW, cardH, 36); else ctx.rect(cardX, cardY, cardW, cardH);
-  ctx.clip();
-  if (photo) {
-    const scale = Math.min(cardW / photo.width, cardH / photo.height);
-    const dw = photo.width * scale;
-    const dh = photo.height * scale;
-    ctx.fillStyle = "#f4f4f5";
-    ctx.fillRect(cardX, cardY, cardW, cardH);
-    ctx.drawImage(photo, cardX + (cardW - dw) / 2, cardY + (cardH - dh) / 2, dw, dh);
-  } else {
-    ctx.fillStyle = "#27272a";
-    ctx.fillRect(cardX, cardY, cardW, cardH);
-  }
-  ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  if (typeof ctx.roundRect === "function") ctx.roundRect(cardX, cardY, cardW, cardH, 36); else ctx.rect(cardX, cardY, cardW, cardH);
-  ctx.stroke();
-
-  const textTop = photo ? cardY + cardH + 90 : cardY + cardH + 70;
-  ctx.fillStyle = "#fafafa";
-  ctx.font = "800 62px Arial, sans-serif";
-  const titleLines = wrapText(ctx, title, W - 160).slice(0, 3);
-  titleLines.forEach((line, index) => ctx.fillText(line, W / 2, textTop + index * 76));
-
-  if (subtitle) {
-    ctx.fillStyle = "#d4d4d8";
-    ctx.font = "500 36px Arial, sans-serif";
-    wrapText(ctx, subtitle, W - 200).slice(0, 2).forEach((line, index) => ctx.fillText(line, W / 2, textTop + titleLines.length * 76 + 30 + index * 48));
-  }
-
-  ctx.fillStyle = "#71717a";
-  ctx.font = "600 30px Arial, sans-serif";
-  ctx.fillText(domain, W / 2, H - 120);
-
-  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), "image/png"));
-}
 
 const icons = {
   share: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>,
@@ -129,12 +26,11 @@ const icons = {
   instagram: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>,
 };
 
-export default function ShareMenu({ url, title, subtitle, image, siteName, domain, locale = "tr", dark = false }: { url: string; title: string; subtitle?: string; image?: string; siteName: string; domain: string; locale?: string; dark?: boolean }) {
+export default function ShareMenu({ url, title, siteName, locale = "tr", dark = false }: { url: string; title: string; subtitle?: string; image?: string; siteName: string; domain: string; locale?: string; dark?: boolean }) {
   const t = LABELS[locale === "en" ? "en" : "tr"];
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [igOpen, setIgOpen] = useState(false);
   const [note, setNote] = useState("");
   const shareText = `${title} — ${siteName}`;
@@ -147,31 +43,7 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
     if (!open && element.open) element.close();
   }, [open]);
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = url;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const nativeShare = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: shareText, text: shareText, url }); } catch { /* user cancelled */ }
-    } else {
-      await copy();
-    }
-  };
-
-  const sendInstagramMessage = async () => {
-    const text = `${shareText}\n${url}`;
+  const copyText = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -182,27 +54,42 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
       document.execCommand("copy");
       area.remove();
     }
+  };
+
+  const copy = async () => {
+    await copyText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const nativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareText, text: shareText, url });
+        setNote(t.shared);
+        return;
+      } catch { /* user cancelled */ }
+    }
+    await copy();
+  };
+
+  const sendInstagramMessage = async () => {
+    await copyText(`${shareText}\n${url}`);
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
     setNote(t.msgHint);
   };
 
-  const downloadStory = async () => {
-    if (busy) return;
-    setBusy(true);
-    setNote("");
-    try {
-      const blob = await storyImage({ title, subtitle, image, siteName, domain });
-      if (blob) {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${title.toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "paylasim"}-story.png`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-        setNote(t.storyHint);
-      }
-    } finally {
-      setBusy(false);
+  const sendInstagramStory = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareText, text: shareText, url });
+        setNote(t.shared);
+        return;
+      } catch { /* fall through to copy */ }
     }
+    await copyText(url);
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+    setNote(t.msgHint);
   };
 
   const item = "flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50";
@@ -256,11 +143,9 @@ export default function ShareMenu({ url, title, subtitle, image, siteName, domai
           </button>
           {igOpen && (
             <div className="grid gap-2 rounded-xl border border-fuchsia-100 bg-gradient-to-br from-fuchsia-50/60 to-amber-50/60 p-2">
-              <button type="button" onClick={downloadStory} disabled={busy} className={`${item} border-fuchsia-200 disabled:opacity-60`}>
-                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>
-                  {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" /> : icons.instagram}
-                </span>
-                {busy ? t.preparing : t.igStory}
+              <button type="button" onClick={sendInstagramStory} className={`${item} border-fuchsia-200`}>
+                <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
+                {t.igStory}
               </button>
               <button type="button" onClick={sendInstagramMessage} className={`${item} border-fuchsia-200`}>
                 <span className={`${iconWrap} bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400`}>{icons.instagram}</span>
