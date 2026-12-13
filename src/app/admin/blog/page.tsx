@@ -31,7 +31,7 @@ function PostCard({ post, draft, locale }: { post: { id: string; slug: string; t
         </div>
         <div className="p-3 sm:p-4">
           <div className="flex items-center gap-2 text-[11px] text-zinc-400"><span>{post.date}</span></div>
-          <h3 className="mt-1 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-950 sm:text-sm sm:leading-5">{post.title}</h3>
+          <h3 className="mt-1 line-clamp-2 break-words text-xs font-semibold leading-4 text-zinc-950 min-h-8 sm:min-h-10 sm:text-sm sm:leading-5">{post.title}</h3>
           {post.excerpt && <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-zinc-500 sm:mt-2 sm:text-xs">{post.excerpt}</p>}
         </div>
       </Link>

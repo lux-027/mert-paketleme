@@ -47,14 +47,14 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                 </div>
               )}
             </div>
-            <div className="md:col-span-2 p-7 flex flex-col justify-center relative">
+            <div className="md:col-span-2 p-5 sm:p-7 flex flex-col justify-center relative">
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold uppercase tracking-wider border border-zinc-600 rounded-full px-3 py-1">
                   {featured.tag ?? dict.blog.title}
                 </span>
                 <span className="text-xs text-zinc-500">{featured.date}</span>
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight mt-5 leading-snug">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mt-5 leading-snug">
                 {t(featured)}
               </h2>
               <p className="text-zinc-400 mt-4 leading-relaxed line-clamp-3">{ex(featured)}</p>
@@ -95,13 +95,13 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   </span>
                 )}
               </div>
-              <div className="p-6 flex flex-col flex-1">
+              <div className="p-4 sm:p-6 flex flex-col flex-1">
                 <div className="text-xs text-zinc-400">{post.date}</div>
-                <div className="font-semibold mt-2 line-clamp-2 leading-snug group-hover:underline underline-offset-4">
+                <div className="text-sm sm:text-base font-semibold mt-2 line-clamp-2 leading-snug group-hover:underline underline-offset-4">
                   {t(post)}
                 </div>
-                <p className="text-sm text-zinc-500 mt-2 line-clamp-3 leading-relaxed flex-1">{ex(post)}</p>
-                <div className="text-sm font-semibold mt-4 inline-flex items-center gap-1.5 underline underline-offset-4">
+                <p className="text-xs sm:text-sm text-zinc-500 mt-2 line-clamp-3 leading-relaxed flex-1">{ex(post)}</p>
+                <div className="text-xs sm:text-sm font-semibold mt-4 inline-flex items-center gap-1.5 underline underline-offset-4">
                   {dict.blog.readMore}
                 </div>
               </div>

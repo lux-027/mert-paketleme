@@ -37,7 +37,7 @@ Kurallar:
 - İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi).
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
-- imagePrompt alanı İngilizce olsun; yazıya uygun profesyonel bir kapak fotoğrafı tarifi yaz (nesne, ortam, ışık, renk; 15-25 kelime). Metin, logo, filigran veya marka ismi olmasın.
+- imagePrompt alanı İngilizce olsun; yazının konusunu ve anahtar kavramlarını yansıtan, spesifik nesne/ortam/aksiyon içeren profesyonel bir kapak fotoğrafı tarifi yaz (15-30 kelime). Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
 - Çıktı YALNIZCA geçerli JSON olsun; başka hiçbir metin, açıklama veya kod bloğu yazma.`;
 
 type GeneratedPost = {
@@ -87,19 +87,36 @@ export function parseGeneratedPost(raw: string, images: string[]): GeneratedPost
 
 const IMAGE_WORDS = /görsel|resim|foto|image|kapak|picture|photo/i;
 
-async function generateCoverImage(prompt: string): Promise<string | null> {
+const COVER_STYLES = [
+  "clean studio product photography, soft gradient background, dramatic rim lighting",
+  "documentary industrial photography, shallow depth of field, warm workshop light",
+  "minimalist 3D render, soft shadows, neutral palette with one accent color",
+  "macro close-up photography, metallic textures, precision engineering detail",
+  "wide cinematic shot of a modern production floor, cool blue tones, atmospheric haze",
+  "editorial magazine style, high contrast, bold composition, professional lighting",
+  "isometric technical illustration style, clean lines, blueprint accents",
+  "moody dark industrial scene, single spotlight, high detail, premium feel",
+];
+
+async function generateCoverImage(prompt: string, context: { title: string; titleEn?: string; tag?: string }): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) return null;
   const models = process.env.GEMINI_IMAGE_MODEL
     ? [process.env.GEMINI_IMAGE_MODEL]
     : ["gemini-2.5-flash-image", "gemini-2.0-flash-preview-image-generation"];
+  const style = COVER_STYLES[Math.floor(Math.random() * COVER_STYLES.length)];
+  const scene = [
+    `Article: "${context.title}"${context.titleEn ? ` / "${context.titleEn}"` : ""}${context.tag ? ` (category: ${context.tag})` : ""}`,
+    `Required scene: ${prompt}`,
+    `Visual style: ${style}`,
+  ].join("\n");
   for (const model of models) {
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Professional blog cover photograph, 16:9 composition, clean modern industrial style, no text, no watermark, no logo. Subject: ${prompt}` }] }],
+          contents: [{ parts: [{ text: `Professional blog cover photograph, 16:9 composition, no text, no watermark, no logo, no readable words anywhere in the image.\n${scene}` }] }],
         }),
         signal: AbortSignal.timeout(90000),
       });
@@ -161,7 +178,7 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
         post.image = existing.image;
         return post;
       }
-      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`);
+      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`, { title: post.title, titleEn: post.titleEn, tag: post.tag });
       if (cover) post.image = cover;
       else if (existing?.image) post.image = existing.image;
       return post;

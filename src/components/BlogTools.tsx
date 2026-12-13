@@ -14,26 +14,23 @@ const STEPS = [
 function AiProgress({ step }: { step: number }) {
   const progress = Math.min(96, ((step + 1) / STEPS.length) * 100);
   return (
-    <div className="w-full">
-      <div className="relative h-1.5 overflow-hidden rounded-full bg-zinc-200">
+    <div className="w-full rounded-2xl border border-zinc-200/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur">
+      <div className="flex items-center gap-3">
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-violet-300/30 motion-reduce:hidden" />
+          <span className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-zinc-900">AI taslak üretiyor</p>
+          <p className="truncate text-[11px] text-zinc-500">{STEPS[step]}</p>
+        </div>
+        <span className="shrink-0 text-[11px] font-medium tabular-nums text-zinc-400">%{Math.round(progress)}</span>
+      </div>
+      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-zinc-200">
         <div
           className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 transition-all duration-700 ease-out"
           style={{ width: `${progress}%` }}
         />
-        <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-      </div>
-      <div className="mt-2.5 flex items-center justify-center">
-        <div className="flex items-center gap-2.5 rounded-full border border-violet-200 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-4 py-1.5 text-[11px] font-semibold text-violet-800 shadow-sm">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-fuchsia-500" />
-          </span>
-          <span>Adım {step + 1}/{STEPS.length}</span>
-          <span className="text-violet-300">•</span>
-          <span>{STEPS[step]}</span>
-          <span className="text-violet-300">•</span>
-          <span className="tabular-nums text-violet-500">%{Math.round(progress)}</span>
-        </div>
       </div>
     </div>
   );

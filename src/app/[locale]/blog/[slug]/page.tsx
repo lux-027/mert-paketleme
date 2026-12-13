@@ -83,13 +83,13 @@ export default async function PostPage({
             <Reveal key={p.id} delay={i * 80} className="h-full">
             <Link
               href={`/${locale}/blog/${p.slug}`}
-              className="border border-zinc-200 rounded-2xl p-6 hover:shadow-lg transition-shadow"
+              className="border border-zinc-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
             >
               <div className="text-xs text-zinc-400">{p.date}</div>
-              <div className="font-semibold mt-2 line-clamp-2">
+              <div className="text-sm font-semibold mt-2 line-clamp-2">
                 {locale === "en" && p.titleEn ? p.titleEn : p.title}
               </div>
-              <div className="text-sm font-semibold mt-4 underline underline-offset-4">
+              <div className="text-xs sm:text-sm font-semibold mt-4 underline underline-offset-4">
                 {dict.blog.readMore}
               </div>
             </Link>
