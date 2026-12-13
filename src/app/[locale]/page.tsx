@@ -79,6 +79,12 @@ export default async function HomePage({
             >
               {dict.hero.cta}
             </Link>
+            <Link
+              href={`/${locale}/iletisim`}
+              className="border border-zinc-700 hover:border-white font-semibold px-5 py-2.5 text-sm rounded-lg transition-colors"
+            >
+              {dict.hero.cta2}
+            </Link>
           </div>
 
           {/* Stats */}
