@@ -179,7 +179,7 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
     'Şimdi JSON üret: {"title","titleEn","excerpt","excerptEn","content","contentEn","tag","imagePrompt"}',
   ].filter(Boolean);
   let lastError = "AI yanıtı okunamadı. Tekrar deneyin.";
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
@@ -216,7 +216,7 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
       lastError = error instanceof Error && error.name === "TimeoutError" ? "AI yanıtı zaman aşımına uğradı." : "AI servisine ulaşılamadı.";
       if (lastError.includes("zaman aşım")) break;
     }
-    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 2000));
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
   }
   throw new Error(lastError);
 }

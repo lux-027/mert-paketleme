@@ -59,20 +59,25 @@ export function GenerateDraftButton() {
     resetStep();
     setPending(true);
     setError("");
-    try {
-      const response = await fetch("/api/admin/blog/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}",
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Taslak üretilemedi.");
-    } finally {
-      setPending(false);
+    let lastError = "Taslak üretilemedi.";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch("/api/admin/blog/generate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: "{}",
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+        router.refresh();
+        return;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : "Taslak üretilemedi.";
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
     }
+    setError(`${lastError} (3 deneme yapıldı)`);
+    setPending(false);
   };
 
   return (
@@ -111,22 +116,27 @@ export function RegenerateDraft({ postId }: { postId: string }) {
     resetStep();
     setPending(true);
     setError("");
-    try {
-      const response = await fetch("/api/admin/blog/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ postId, feedback }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
-      setOpen(false);
-      setFeedback("");
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Taslak üretilemedi.");
-    } finally {
-      setPending(false);
+    let lastError = "Taslak üretilemedi.";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch("/api/admin/blog/generate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ postId, feedback }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+        setOpen(false);
+        setFeedback("");
+        router.refresh();
+        return;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : "Taslak üretilemedi.";
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
     }
+    setError(`${lastError} (3 deneme yapıldı)`);
+    setPending(false);
   };
 
   if (!open) {
