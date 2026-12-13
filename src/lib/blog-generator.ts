@@ -98,7 +98,7 @@ const COVER_STYLES = [
   "moody dark industrial scene, single spotlight, high detail, premium feel",
 ];
 
-async function generateCoverImage(prompt: string, context: { title: string; titleEn?: string; tag?: string }): Promise<string | null> {
+async function generateCoverImage(prompt: string, context: { title: string; titleEn?: string; tag?: string; excerpt?: string }): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) return null;
   const models = process.env.GEMINI_IMAGE_MODEL
@@ -107,9 +107,10 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
   const style = COVER_STYLES[Math.floor(Math.random() * COVER_STYLES.length)];
   const scene = [
     `Article: "${context.title}"${context.titleEn ? ` / "${context.titleEn}"` : ""}${context.tag ? ` (category: ${context.tag})` : ""}`,
+    context.excerpt ? `Summary: ${context.excerpt.slice(0, 220)}` : "",
     `Required scene: ${prompt}`,
     `Visual style: ${style}`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
   for (const model of models) {
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
@@ -120,17 +121,45 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
         }),
         signal: AbortSignal.timeout(90000),
       });
-      if (!response.ok) continue;
+      if (!response.ok) {
+        console.warn(`[blog-image] ${model} HTTP ${response.status}`);
+        continue;
+      }
       const data = await response.json();
       const part = (data?.candidates?.[0]?.content?.parts ?? []).find((item: { inlineData?: { data?: string } }) => item.inlineData?.data);
-      if (!part?.inlineData?.data) continue;
+      if (!part?.inlineData?.data) {
+        console.warn(`[blog-image] ${model} görsel döndürmedi`);
+        continue;
+      }
       const url = await uploadGeneratedImage(part.inlineData.data, part.inlineData.mimeType || "image/png");
       if (url) return url;
-    } catch {
-      // try next model
+      console.warn(`[blog-image] ${model} Cloudinary yüklemesi başarısız`);
+    } catch (error) {
+      console.warn(`[blog-image] ${model} hata:`, error instanceof Error ? error.message : error);
     }
   }
+  const fallback = await pollinationsCover(scene);
+  if (fallback) return fallback;
   return null;
+}
+
+async function pollinationsCover(scene: string): Promise<string | null> {
+  try {
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.slice(0, 900))}?width=1600&height=900&nologo=true&seed=${Math.floor(Math.random() * 1e9)}`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
+    if (!response.ok) {
+      console.warn(`[blog-image] pollinations HTTP ${response.status}`);
+      return null;
+    }
+    const mime = response.headers.get("content-type") || "image/jpeg";
+    if (!mime.startsWith("image/")) return null;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const uploaded = await uploadGeneratedImage(buffer.toString("base64"), mime);
+    return uploaded ?? url;
+  } catch (error) {
+    console.warn("[blog-image] pollinations hata:", error instanceof Error ? error.message : error);
+    return null;
+  }
 }
 
 export async function generateBlogPost({ feedback, avoidTitles = [], existing }: { feedback?: string; avoidTitles?: string[]; existing?: { title: string; titleEn?: string; excerpt?: string; excerptEn?: string; content?: string; contentEn?: string; tag?: string; image?: string } }): Promise<GeneratedPost> {
@@ -178,9 +207,10 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
         post.image = existing.image;
         return post;
       }
-      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`, { title: post.title, titleEn: post.titleEn, tag: post.tag });
+      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`, { title: post.title, titleEn: post.titleEn, tag: post.tag, excerpt: post.excerpt || post.excerptEn });
       if (cover) post.image = cover;
       else if (existing?.image) post.image = existing.image;
+      else post.image = images[Math.floor(Math.random() * images.length)];
       return post;
     } catch (error) {
       lastError = error instanceof Error && error.name === "TimeoutError" ? "AI yanıtı zaman aşımına uğradı." : "AI servisine ulaşılamadı.";
