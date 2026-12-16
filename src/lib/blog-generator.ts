@@ -88,14 +88,14 @@ export function parseGeneratedPost(raw: string, images: string[]): GeneratedPost
 const IMAGE_WORDS = /görsel|resim|foto|image|kapak|picture|photo/i;
 
 const COVER_STYLES = [
-  "sleek futuristic 3D render, glossy surfaces, cool blue and white palette, soft studio lighting",
+  "sleek futuristic 3D render, glossy surfaces, blue and white palette with orange safety accents, soft studio lighting",
   "minimalist high-tech product render, clean light background, subtle cyan glow accents",
-  "modern isometric tech illustration, clean vector lines, blue and white palette",
-  "cinematic wide shot of a futuristic smart factory, cool blue tones, LED accent lighting, pristine and spotless",
-  "macro render of precision engineering, polished metal and glass, cool tones, ultra crisp details",
-  "dark premium tech scene, deep navy background, glowing blue edge lighting, high-end CGI look",
-  "bright airy industrial-tech photography, daylight, modern facility, cool neutral color grading",
-  "futuristic holographic data overlays floating around machinery, clean sci-fi aesthetic",
+  "bright airy industrial photography, golden daylight through windows, modern facility, warm natural tones",
+  "cinematic wide shot of a smart factory floor, vivid machinery colors, LED accent lighting, pristine and spotless",
+  "macro render of precision engineering, polished metal and glass, crisp details, teal and amber highlights",
+  "modern isometric tech illustration, clean vector lines, vibrant blue-orange-green palette",
+  "editorial magazine style photography, high contrast, professional lighting, rich saturated colors",
+  "dark premium tech scene, deep charcoal background, glowing amber and blue edge lighting, high-end CGI look",
 ];
 
 async function generateCoverImage(prompt: string, context: { title: string; titleEn?: string; tag?: string; excerpt?: string }): Promise<string | null> {
@@ -116,7 +116,7 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Modern high-tech blog cover image, 16:9 composition, no text, no watermark, no logo, no readable words anywhere in the image. Sleek futuristic technology aesthetic with cool color grading (blues, whites, subtle cyan glow) — avoid warm, vintage or yellow tones.\n${scene}` }] }],
+          contents: [{ parts: [{ text: `Modern high-tech blog cover image, 16:9 composition, no text, no watermark, no logo, no readable words anywhere in the image. Clean, contemporary industrial aesthetic with vivid, realistic colors — avoid dull, washed-out, vintage or monochromatic looks.\n${scene}` }] }],
         }),
         signal: AbortSignal.timeout(90000),
       });
