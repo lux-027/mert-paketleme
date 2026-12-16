@@ -83,22 +83,32 @@ export function GenerateDraftButton() {
   return (
     <>
       {step >= 0 && <div className="w-full"><AiProgress step={step} /></div>}
-      <div className="flex flex-col items-end gap-1">
-        {error && <p role="alert" className="max-w-56 text-right text-[11px] text-red-600">{error}</p>}
+      {error && (
+        <div role="alert" className="w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-600">
+          {error}
+        </div>
+      )}
+      <span className="inline-flex rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 p-px shadow-sm transition-shadow hover:shadow-md">
         <button
           type="button"
           onClick={generate}
           disabled={pending}
-          className="group relative inline-flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-500/25 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/35 hover:brightness-110 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:brightness-100 sm:px-5 sm:text-sm"
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 active:bg-zinc-100 disabled:cursor-wait disabled:opacity-70 sm:px-5 sm:text-sm"
         >
-          <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden" />
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={`h-4 w-4 shrink-0 ${pending ? "animate-spin motion-reduce:animate-none" : ""}`}>
-            {pending ? <path d="M12 2a10 10 0 1 0 10 10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /> : <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="7" /><path d="M19 12h3M17 17l2.1 2.1M12 19v3M7 17l-2.1 2.1M5 12H2M7 7 4.9 4.9M12 5V2M17 7l2.1-2.1" /><circle cx="12" cy="12" r="3" strokeWidth="2" /></g>}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 ${pending ? "animate-spin motion-reduce:animate-none" : ""}`}>
+            <defs>
+              <linearGradient id="gemini-grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#38bdf8" /><stop offset="0.5" stopColor="#3b82f6" /><stop offset="1" stopColor="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            {pending
+              ? <path d="M12 2a10 10 0 1 0 10 10" fill="none" stroke="url(#gemini-grad)" strokeWidth="2.5" strokeLinecap="round" />
+              : <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 3Z" fill="url(#gemini-grad)" />}
           </svg>
           <span className="sm:hidden">{pending ? "AI yazıyor…" : "AI taslak"}</span>
           <span className="hidden sm:inline">{pending ? "AI yazıyor…" : "AI ile yeni taslak"}</span>
         </button>
-      </div>
+      </span>
     </>
   );
 }
