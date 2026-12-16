@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const STEPS = [
@@ -14,6 +14,15 @@ const STEPS = [
 function AiProgress({ step }: { step: number }) {
   const progress = Math.min(96, ((step + 1) / STEPS.length) * 100);
   const [top, setTop] = useState(0);
+  const banner = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>("main");
+    const element = banner.current;
+    if (!main || !element) return;
+    const pad = parseFloat(getComputedStyle(main).paddingTop) || 0;
+    main.style.paddingTop = `${pad + element.getBoundingClientRect().height}px`;
+    return () => { main.style.paddingTop = ""; };
+  }, []);
   useEffect(() => {
     const measure = () => {
       const header = document.querySelector("header");
@@ -28,7 +37,7 @@ function AiProgress({ step }: { step: number }) {
     };
   }, []);
   return (
-    <div className="fixed inset-x-0 z-50 border-b border-zinc-200 bg-white/95 shadow-lg backdrop-blur" style={{ top }}>
+    <div ref={banner} className="fixed inset-x-0 z-50 border-b border-zinc-200 bg-white/95 shadow-lg backdrop-blur" style={{ top }}>
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-3 sm:px-4">
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
           <span className="absolute inset-0 animate-ping rounded-full bg-blue-300/30 motion-reduce:hidden" />
