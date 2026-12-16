@@ -156,6 +156,17 @@ export function organizationJsonLd() {
         logo: `${SITE_URL}/logo.png`,
         email: site.email,
         telephone: site.phone,
+        foundingDate: "2007",
+        foundingLocation: { "@type": "Place", name: "Gaziantep, Türkiye" },
+        knowsAbout: [
+          "Paketleme makineleri",
+          "Dolum makineleri",
+          "Sıvı dolum sistemleri",
+          "Etiket baskı makineleri",
+          "Mikser ve karıştırma makineleri",
+          "Konveyör ve taşıma sistemleri",
+          "Hassas gramajlama",
+        ],
       },
       {
         "@type": "LocalBusiness",
@@ -165,6 +176,7 @@ export function organizationJsonLd() {
         url: SITE_URL,
         telephone: site.phone,
         email: site.email,
+        priceRange: "₺₺₺",
         address: {
           "@type": "PostalAddress",
           streetAddress: "Sanayi Mah. 60042. Cad. No:23/A",
@@ -174,6 +186,14 @@ export function organizationJsonLd() {
           addressCountry: "TR",
         },
         openingHours: "Mo-Sa 09:00-19:00",
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: site.name,
+        url: SITE_URL,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: ["tr", "en"],
       },
     ],
   };
@@ -185,6 +205,7 @@ export function productJsonLd({
   image,
   images,
   categoryName,
+  serial,
   url,
 }: {
   name: string;
@@ -192,9 +213,15 @@ export function productJsonLd({
   image?: string;
   images?: string[];
   categoryName?: string;
+  serial?: string;
   url: string;
 }) {
   const gallery = [...new Set([image, ...(images ?? [])].filter(Boolean).map((u) => absoluteUrl(u!)))];
+  const properties = [
+    serial ? { "@type": "PropertyValue", name: "Seri No", value: serial } : null,
+    categoryName ? { "@type": "PropertyValue", name: "Kategori", value: categoryName } : null,
+    { "@type": "PropertyValue", name: "Garanti", value: "2 yıl" },
+  ].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -202,8 +229,31 @@ export function productJsonLd({
     ...(description ? { description: metaDescription(description, 300) } : {}),
     ...(gallery.length ? { image: gallery } : {}),
     ...(categoryName ? { category: categoryName } : {}),
+    ...(serial ? { mpn: serial } : {}),
     brand: { "@type": "Brand", name: site.name },
+    manufacturer: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: site.name },
+    additionalProperty: properties,
+    offers: {
+      "@type": "Offer",
+      url,
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      priceSpecification: { "@type": "PriceSpecification", description: "Fiyat için teklif isteyin" },
+      seller: { "@id": `${SITE_URL}/#organization` },
+    },
     url,
+  };
+}
+
+export function faqJsonLd(items: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 }
 

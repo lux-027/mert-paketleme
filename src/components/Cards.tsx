@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
+import { site } from "@/lib/i18n";
 
 export function PlaceholderImage({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
   return (
@@ -28,7 +29,7 @@ export function CategoryCard({ category, locale, count, compact = false }: { cat
       {category.image ? (
         <div className="bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={category.image} alt={name} loading="lazy" decoding="async" className={`w-full object-cover ${compact ? "aspect-[16/10]" : "aspect-[4/3]"}`} />
+          <img src={category.image} alt={`${name} — ${site.name}`} loading="lazy" decoding="async" className={`w-full object-cover ${compact ? "aspect-[16/10]" : "aspect-[4/3]"}`} />
         </div>
       ) : (
         <PlaceholderImage dark compact={compact} />
@@ -59,7 +60,7 @@ export function ProductCard({ product, locale, cta, horizontal = false }: { prod
       <div className={horizontal ? "relative flex w-28 shrink-0 items-center justify-center border-r border-zinc-100 bg-zinc-50 sm:w-44 lg:w-52" : "w-full"}>
       {product.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={product.image} alt={name} loading="lazy" decoding="async" className={horizontal ? "absolute inset-0 h-full w-full object-contain p-2 sm:p-3" : "w-full aspect-[4/3] object-cover"} />
+        <img src={product.image} alt={`${name} — ${site.name}`} loading="lazy" decoding="async" className={horizontal ? "absolute inset-0 h-full w-full object-contain p-2 sm:p-3" : "w-full aspect-[4/3] object-cover"} />
       ) : (
         <PlaceholderImage />
       )}
@@ -86,7 +87,7 @@ export function CompactProductCard({ product, locale, cta }: { product: Product;
       <div className="relative flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-100 bg-zinc-50 sm:h-20 sm:w-24">
         {product.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image} alt={name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1" />
+          <img src={product.image} alt={`${name} — ${site.name}`} loading="lazy" decoding="async" className="h-full w-full object-contain p-1" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/m-mark.png" alt="" className="h-8 w-8 object-contain opacity-15" />

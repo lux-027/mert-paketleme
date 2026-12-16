@@ -81,6 +81,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   <img
                     src={post.image}
                     alt={t(post)}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (

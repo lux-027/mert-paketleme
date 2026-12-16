@@ -6,7 +6,9 @@ import { ProductCard, CategoryCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import { getDict, site } from "@/lib/i18n";
 import { getCategories, getCategory, getProducts } from "@/lib/store";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, localeUrl, pageMetadata } from "@/lib/seo";
+import { categoryFaqs } from "@/lib/faq";
+import Faq from "@/components/Faq";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string }> }): Promise<Metadata> {
   const { locale, category } = await params;
@@ -33,9 +35,21 @@ export default async function CategoryPage({
   const [products, categories] = await Promise.all([getProducts(cat.id), getCategories()]);
   const others = categories.filter((c) => c.id !== cat.id);
   const name = locale === "en" && cat.nameEn ? cat.nameEn : cat.name;
+  const faqs = categoryFaqs({ name, count: products.length, locale });
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: dict.nav.home, url: localeUrl(locale) },
+      { name: dict.products.title, url: localeUrl(locale, "/urunlerimiz") },
+      { name, url: localeUrl(locale, `/urunlerimiz/${cat.slug}`) },
+    ]),
+    faqJsonLd(faqs),
+  ];
 
   return (
     <div className="pb-20">
+      {jsonLd.map((data, index) => (
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+      ))}
       <PageHeader title={name} subtitle={`${products.length} ${dict.products.title.toLowerCase()}`} />
       <div className="max-w-7xl mx-auto px-4">
         <Link
@@ -59,6 +73,8 @@ export default async function CategoryPage({
             <Link href={`/${locale}/iletisim`} className="inline-block mt-6 rounded-lg bg-zinc-950 px-5 py-3 text-sm font-semibold text-white">{dict.nav.contact}</Link>
           </div>
         )}
+
+        <Faq items={faqs} title={locale === "en" ? "Frequently asked questions" : "Sıkça sorulan sorular"} />
 
         <div className="mt-10 sm:mt-12">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 sm:p-5">

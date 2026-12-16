@@ -442,7 +442,7 @@ test('returning to the list refreshes categories but file-picker focus in editor
 
 test('category pages enable horizontal products and compact recommendations', async () => {
   const category = { id: 'c1', name: 'Machines', slug: 'machines' };
-  const page = load('src/app/[locale]/urunlerimiz/[category]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Missing category'); } }, '@/components/PageHeader': 'header', '@/components/Cards': { ProductCard: 'product-card', CategoryCard: 'category-card' }, '@/components/Reveal': 'reveal', '@/lib/i18n': { getDict: () => ({ products: { title: 'Ürünler', viewProduct: 'İncele', backToCategories: 'Geri', relatedCategory: 'Kategori' }, home: { categoriesTitle: 'Kategoriler' } }) }, '@/lib/store': { getCategory: async () => category, getCategories: async () => [category, { id: 'c2', name: 'Other', slug: 'other' }], getProducts: async () => [{ id: 'p1' }] }, '@/lib/seo': { pageMetadata: () => ({}) } });
+  const page = load('src/app/[locale]/urunlerimiz/[category]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Missing category'); } }, '@/components/PageHeader': 'header', '@/components/Cards': { ProductCard: 'product-card', CategoryCard: 'category-card' }, '@/components/Reveal': 'reveal', '@/components/Faq': 'faq', '@/lib/faq': { categoryFaqs: () => [] }, '@/lib/i18n': { getDict: () => ({ nav: { home: 'Ana Sayfa' }, products: { title: 'Ürünler', viewProduct: 'İncele', backToCategories: 'Geri', relatedCategory: 'Kategori' }, home: { categoriesTitle: 'Kategoriler' } }) }, '@/lib/store': { getCategory: async () => category, getCategories: async () => [category, { id: 'c2', name: 'Other', slug: 'other' }], getProducts: async () => [{ id: 'p1' }] }, '@/lib/seo': { pageMetadata: () => ({}), breadcrumbJsonLd: () => ({}), faqJsonLd: () => ({}), localeUrl: (locale, path = '') => `/${locale}${path}` } });
   const tree = await page.default({ params: Promise.resolve({ locale: 'tr', category: 'machines' }) });
   assert.equal(elements(tree).find((node) => node.type === 'product-card').props.horizontal, true);
   assert.equal(elements(tree).find((node) => node.type === 'category-card').props.compact, true);
@@ -475,7 +475,7 @@ test('mobile product galleries constrain the main image and scroll thumbnails lo
 
 test('product detail grid shrinks its columns instead of widening the mobile viewport', async () => {
   const product = { id: 'p1', slug: 'machine', name: 'LongMachineName'.repeat(15), image: '/cover.jpg', images: ['/detail.jpg'], categoryId: 'c1', description: 'Description'.repeat(50) };
-  const page = load('src/app/[locale]/urun/[slug]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Unexpected missing product'); } }, '@/lib/i18n': { getDict: () => ({ nav: { home: 'Ana Sayfa' }, products: { relatedCategory: 'Kategori' }, hero: { cta2: 'İletişim' } }), site: { phone: '000' } }, '@/lib/store': { getProduct: async () => product, getCategory: async () => ({ id: 'c1', name: 'Machines', slug: 'machines' }), getProducts: async () => [] }, '@/components/Cards': { PlaceholderImage: 'placeholder', ProductCard: 'product-card' }, '@/components/Reveal': 'reveal', '@/components/ProductGallery': 'product-gallery', '@/components/ShareMenu': 'share-menu', '@/lib/seo': { absoluteUrl: (url) => url, breadcrumbJsonLd: () => ({}), localeUrl: (locale, path = '') => `/${locale}${path}`, metaDescription: (text) => text, pageMetadata: () => ({}), productJsonLd: () => ({}), SITE_URL: 'https://mertpaketleme.com' } });
+  const page = load('src/app/[locale]/urun/[slug]/page.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', 'next/navigation': { notFound() { throw Error('Unexpected missing product'); } }, '@/lib/i18n': { getDict: () => ({ nav: { home: 'Ana Sayfa' }, products: { relatedCategory: 'Kategori' }, hero: { cta2: 'İletişim' } }), site: { phone: '000' } }, '@/lib/store': { getProduct: async () => product, getCategory: async () => ({ id: 'c1', name: 'Machines', slug: 'machines' }), getProducts: async () => [] }, '@/components/Cards': { PlaceholderImage: 'placeholder', ProductCard: 'product-card' }, '@/components/Reveal': 'reveal', '@/components/ProductGallery': 'product-gallery', '@/components/ShareMenu': 'share-menu', '@/components/Faq': 'faq', '@/lib/faq': { productFaqs: () => [] }, '@/lib/seo': { absoluteUrl: (url) => url, breadcrumbJsonLd: () => ({}), faqJsonLd: () => ({}), localeUrl: (locale, path = '') => `/${locale}${path}`, metaDescription: (text) => text, pageMetadata: () => ({}), productJsonLd: () => ({}), SITE_URL: 'https://mertpaketleme.com' } });
   const tree = await page.default({ params: Promise.resolve({ locale: 'tr', slug: 'machine' }) });
   const grid = elements(tree).find((node) => node.props?.className?.includes('md:grid-cols-2'));
   assert.match(grid.props.className, /grid-cols-1/); assert.match(grid.props.className, /min-w-0/);
@@ -484,7 +484,7 @@ test('product detail grid shrinks its columns instead of widening the mobile vie
 });
 
 test('horizontal public product cards keep the full machine visible and include a summary', () => {
-  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link' });
+  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', '@/lib/i18n': { site: { name: 'Mert' } } });
   const tree = cards.ProductCard({ product: { name: 'Machine', slug: 'machine', image: '/machine.jpg', description: 'Machine summary' }, locale: 'tr', cta: 'İncele', horizontal: true });
   assert.match(tree.props.className, /\bflex\b/);
   assert.match(elements(tree).find((node) => node.type === 'img').props.className, /object-contain/);
@@ -493,7 +493,7 @@ test('horizontal public product cards keep the full machine visible and include 
 
 test('all products use compact mobile cards in the scroller', () => {
   const h = hooks();
-  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link' });
+  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', '@/lib/i18n': { site: { name: 'Mert' } } });
   const card = cards.CompactProductCard({ product: { name: 'Machine', slug: 'machine', image: '/machine.jpg' }, locale: 'tr', cta: 'İncele' });
   assert.match(card.props.className, /items-center/);
   assert.match(elements(card).find((node) => node.type === 'img').props.className, /object-contain/);
@@ -514,7 +514,7 @@ test('the preloader is part of the initial render instead of flashing page conte
 });
 
 test('compact category cards reduce only the recommendation image ratio', () => {
-  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link' });
+  const cards = load('src/components/Cards.tsx', { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'link', '@/lib/i18n': { site: { name: 'Mert' } } });
   const props = { category: { name: 'Machines', slug: 'machines', image: '/category.jpg' }, locale: 'tr' };
   assert.match(elements(cards.CategoryCard({ ...props, compact: true })).find((node) => node.type === 'img').props.className, /aspect-\[16\/10\]/);
   assert.match(elements(cards.CategoryCard(props)).find((node) => node.type === 'img').props.className, /aspect-\[4\/3\]/);

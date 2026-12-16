@@ -91,6 +91,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
                   <img
                     src={industryImages[i]}
                     alt={t}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-100 transition duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent" />
