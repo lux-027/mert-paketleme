@@ -29,36 +29,14 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
-  const imageFile = useRef<File | null>(null);
   const shareText = title.toLocaleLowerCase().includes(siteName.toLocaleLowerCase()) ? title : `${title} — ${siteName}`;
   const body = `${shareText}\n${url}`;
-
-
-  const shareImageFile = async (): Promise<File | null> => {
-    if (!image) return null;
-    try {
-      const response = await fetch(image, { cache: "no-store" });
-      if (!response.ok) return null;
-      const blob = await response.blob();
-      if (!blob.type.startsWith("image/")) return null;
-      const ext = blob.type.split("/")[1]?.split("+")[0] || "jpg";
-      return new File([blob], `paylasim.${ext}`, { type: blob.type });
-    } catch {
-      return null;
-    }
-  };
 
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
-    if (open) {
-      shareImageFile().then((file) => { imageFile.current = file; });
-    } else {
-      imageFile.current = null;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const copyText = async (text: string) => {
@@ -86,14 +64,6 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
     }
   };
 
-  const shareWithImage = async (): Promise<boolean> => {
-    const file = imageFile.current ?? (await shareImageFile());
-    if (file) {
-      if (await tryShare({ files: [file], title: shareText, text: body })) return true;
-    }
-    return tryShare({ title: shareText, text: body, url });
-  };
-
   const handle = async (target: Target) => {
     if (target === "copy") {
       await copyText(url);
@@ -101,7 +71,7 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
       return;
     }
     await copyText(url);
-    if (await shareWithImage()) setNote(t.igHint);
+    if (await tryShare({ title: shareText, text: body, url })) setNote(t.igHint);
     else setNote(t.copied);
   };
 
