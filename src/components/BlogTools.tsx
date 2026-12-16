@@ -69,6 +69,7 @@ export function GenerateDraftButton() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+        setPending(false);
         router.refresh();
         return;
       } catch (err) {
@@ -136,6 +137,7 @@ export function RegenerateDraft({ postId }: { postId: string }) {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "Taslak üretilemedi.");
+        setPending(false);
         setOpen(false);
         setFeedback("");
         router.refresh();

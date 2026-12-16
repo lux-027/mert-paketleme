@@ -145,7 +145,7 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
 
 async function pollinationsCover(scene: string): Promise<string | null> {
   try {
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.slice(0, 900))}?width=1600&height=900&nologo=true&seed=${Math.floor(Math.random() * 1e9)}`;
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.slice(0, 900))}?width=1600&height=900&nologo=true&model=flux&enhance=true&seed=${Math.floor(Math.random() * 1e9)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
     if (!response.ok) {
       console.warn(`[blog-image] pollinations HTTP ${response.status}`);
@@ -171,7 +171,7 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
     SYSTEM_PROMPT,
     "",
     existing ? `MEVCUT YAZI (JSON): ${JSON.stringify(existing)}` : "",
-    existing ? "GÖREV: Bu mevcut taslağı verilen geri bildirime göre güncelle. Geri bildirimde belirtilmeyen hiçbir alanı değiştirme; kullanıcının elle yaptığı düzenlemeleri aynen koru. Yalnızca istenen düzeltmeleri uygula ve tüm alanları eksiksiz JSON olarak döndür." : "",
+    existing ? "GÖREV: Bu mevcut taslağı verilen geri bildirime göre güncelle. Geri bildirimde belirtilmeyen hiçbir alanı değiştirme; kullanıcının elle yaptığı düzenlemeleri aynen koru. Yalnızca istenen düzeltmeleri uygula ve tüm alanları eksiksiz JSON olarak döndür. Kullanıcı görsel/kapak değişikliği istediyse (örn. 'görseli değiştir', 'resim başka olsun') imagePrompt alanını da istenen yeni görsele göre güncelle." : "",
     `Kullanılabilir görseller: ${images.join(", ")}`,
     avoidTitles.length ? `Şu başlıklarla aynı veya çok benzer yazma: ${avoidTitles.slice(0, 15).join(" | ")}` : "",
     feedback ? `Önceki taslak için geri bildirim (mutlaka dikkate al): ${feedback.slice(0, 1000)}` : "",
@@ -207,7 +207,8 @@ export async function generateBlogPost({ feedback, avoidTitles = [], existing }:
         post.image = existing.image;
         return post;
       }
-      const cover = await generateCoverImage(post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`, { title: post.title, titleEn: post.titleEn, tag: post.tag, excerpt: post.excerpt || post.excerptEn });
+      const coverPrompt = [post.imagePrompt || `${post.title} — ${post.titleEn || post.title}`, feedback && IMAGE_WORDS.test(feedback) ? feedback : ""].filter(Boolean).join(" — ");
+      const cover = await generateCoverImage(coverPrompt, { title: post.title, titleEn: post.titleEn, tag: post.tag, excerpt: post.excerpt || post.excerptEn });
       if (cover) post.image = cover;
       else if (existing?.image) post.image = existing.image;
       else post.image = images[Math.floor(Math.random() * images.length)];
