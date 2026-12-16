@@ -34,7 +34,7 @@ Kurallar:
 - Konu seçimi sektörle ilgili ve okunabilir olsun: makine rehberleri, seçim kriterleri, bakım ipuçları, sektör trendleri, fuar/haber tarzı içerikler. Uydurma istatistik, tarih veya firma haberi yazma.
 - Teknik iddiaları genelleştir; kesin kapasite, fiyat, teslim süresi veya garanti süresi uydurma.
 - Telefon, e-posta, adres veya iletişim çağrısı ekleme.
-- İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi).
+- İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi). Yazıya canlılık katmak için uygun yerlerde 1-2 madde listesi kullan; her maddeyi kendi satırına "- " ile başlayarak yaz.
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
 - imagePrompt alanı İngilizce olsun; görsel yazının ANA KONUSUNU birebir göstersin (yazı dijitalleşmeyi anlatıyorsa makine üzerindeki dokunmatik panel/ekran, dozajı anlatıyorsa tartım ünitesi gibi). Spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.

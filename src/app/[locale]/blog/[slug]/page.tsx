@@ -6,6 +6,7 @@ import { getPost, getPosts } from "@/lib/store";
 import { absoluteUrl, articleJsonLd, localeUrl, metaDescription, pageMetadata, SITE_URL } from "@/lib/seo";
 import Reveal from "@/components/Reveal";
 import ShareMenu from "@/components/ShareMenu";
+import ArticleBody from "@/components/ArticleBody";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -72,7 +73,7 @@ export default async function PostPage({
 
       <div className="max-w-3xl mx-auto px-4 mt-10">
         <Reveal delay={100}>
-          <p className="text-zinc-600 leading-relaxed text-lg whitespace-pre-line">{content}</p>
+          <ArticleBody content={content} image={post.image} imageAlt={title} />
         </Reveal>
         <Reveal delay={150} className="mt-8">
           <ShareMenu url={`${SITE_URL}/b/${post.id}`} title={title} subtitle={post.tag} image={absoluteUrl(post.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
