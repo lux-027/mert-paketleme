@@ -106,10 +106,11 @@ export async function deleteProductAction(data: FormData): Promise<ActionResult>
 }
 
 export async function savePostAction(data: FormData): Promise<ActionResult> {
-  return run(async () => {
+  return run(async (email) => {
     const id = text(data, "id", 80) || undefined;
     const title = text(data, "title", 160, true);
     const date = text(data, "date", 20);
+    const uploadedImage = readMediaReceipt(data.get("imageUpload"), "image", email);
     await savePost({
       id,
       title,
@@ -120,7 +121,7 @@ export async function savePostAction(data: FormData): Promise<ActionResult> {
       excerptEn: text(data, "excerptEn", 600),
       content: text(data, "content", 30000),
       contentEn: text(data, "contentEn", 30000),
-      image: text(data, "image", 500),
+      image: uploadedImage ?? text(data, "imageUrl", 500),
       tag: text(data, "tag", 60),
       status: data.get("draft") === "on" ? "draft" : "published",
     });

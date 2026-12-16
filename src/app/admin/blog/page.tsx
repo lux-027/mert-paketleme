@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminEditor from "@/components/AdminEditor";
 import AdminForm from "@/components/AdminForm";
+import PhotoPicker from "@/components/PhotoPicker";
 import { GenerateDraftButton, RegenerateDraft } from "@/components/BlogTools";
 import { getAllPosts } from "@/lib/store";
 import { BLOG_TAGS, blogImages } from "@/lib/blog-generator";
@@ -135,8 +136,9 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
               <input name="excerptEn" defaultValue={editing?.excerptEn ?? ""} className={input} />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs text-zinc-500">Görsel</label>
-              <input name="image" list="blog-images" defaultValue={editing?.image ?? ""} placeholder="/blog/ornek.webp" className={input} />
+              <PhotoPicker existingImage={editing?.image ?? ""} />
+              <label className="mt-3 block text-xs text-zinc-500">veya görsel bağlantısı</label>
+              <input name="imageUrl" list="blog-images" defaultValue={editing?.image ?? ""} placeholder="https://… veya /blog/ornek.webp" className={input} />
               <datalist id="blog-images">
                 {images.map((image) => <option key={image} value={image} />)}
               </datalist>
