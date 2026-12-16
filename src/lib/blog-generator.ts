@@ -37,7 +37,7 @@ Kurallar:
 - İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi).
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
-- imagePrompt alanı İngilizce olsun; yazının konusunu ve anahtar kavramlarını yansıtan, spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
+- imagePrompt alanı İngilizce olsun; görsel yazının ANA KONUSUNU birebir göstersin (yazı dijitalleşmeyi anlatıyorsa makine üzerindeki dokunmatik panel/ekran, dozajı anlatıyorsa tartım ünitesi gibi). Spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
 - Çıktı YALNIZCA geçerli JSON olsun; başka hiçbir metin, açıklama veya kod bloğu yazma.`;
 
 type GeneratedPost = {
@@ -138,14 +138,14 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
       console.warn(`[blog-image] ${model} hata:`, error instanceof Error ? error.message : error);
     }
   }
-  const fallback = await pollinationsCover(scene);
+  const fallback = await pollinationsCover(`${prompt}, ${style}, modern packaging machinery, clean high-tech factory, photorealistic, cool blue color grading`);
   if (fallback) return fallback;
   return null;
 }
 
 async function pollinationsCover(scene: string): Promise<string | null> {
   try {
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.slice(0, 900))}?width=1600&height=900&nologo=true&model=flux&enhance=true&seed=${Math.floor(Math.random() * 1e9)}`;
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.slice(0, 600))}?width=1600&height=900&nologo=true&model=flux&enhance=true&seed=${Math.floor(Math.random() * 1e9)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
     if (!response.ok) {
       console.warn(`[blog-image] pollinations HTTP ${response.status}`);

@@ -4,6 +4,7 @@ import { getAllPosts, savePost } from "@/lib/store";
 import { draftPostFromGenerated, generateBlogPost } from "@/lib/blog-generator";
 
 export const runtime = "nodejs";
+export const maxDuration = 120;
 
 function json(body: object, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -33,6 +34,11 @@ export async function POST(request: Request) {
     const existing = target ? { title: target.title, titleEn: target.titleEn, excerpt: target.excerpt, excerptEn: target.excerptEn, content: target.content, contentEn: target.contentEn, tag: target.tag, image: target.image } : undefined;
     const generated = await generateBlogPost({ feedback, avoidTitles, existing });
     const draft = draftPostFromGenerated(generated, posts, postId || undefined);
+    if (!postId) {
+      const fresh = await getAllPosts();
+      const dupe = fresh.find((post) => post.status === "draft" && (post.title === draft.title || post.slug === draft.slug));
+      if (dupe) return json({ success: "Taslak oluşturuldu.", id: dupe.id });
+    }
     const saved = await savePost({ ...draft, titleEn: draft.titleEn, excerptEn: draft.excerptEn, contentEn: draft.contentEn });
     return json({ success: postId ? "Taslak yeniden üretildi." : "Yeni taslak oluşturuldu.", id: saved.id });
   } catch (error) {
