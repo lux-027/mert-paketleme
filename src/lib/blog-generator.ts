@@ -37,7 +37,7 @@ Kurallar:
 - İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi).
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
-- imagePrompt alanı İngilizce olsun; yazının konusunu ve anahtar kavramlarını yansıtan, spesifik nesne/ortam/aksiyon içeren profesyonel bir kapak fotoğrafı tarifi yaz (15-30 kelime). Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
+- imagePrompt alanı İngilizce olsun; yazının konusunu ve anahtar kavramlarını yansıtan, spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
 - Çıktı YALNIZCA geçerli JSON olsun; başka hiçbir metin, açıklama veya kod bloğu yazma.`;
 
 type GeneratedPost = {
@@ -88,14 +88,14 @@ export function parseGeneratedPost(raw: string, images: string[]): GeneratedPost
 const IMAGE_WORDS = /görsel|resim|foto|image|kapak|picture|photo/i;
 
 const COVER_STYLES = [
-  "clean studio product photography, soft gradient background, dramatic rim lighting",
-  "documentary industrial photography, shallow depth of field, warm workshop light",
-  "minimalist 3D render, soft shadows, neutral palette with one accent color",
-  "macro close-up photography, metallic textures, precision engineering detail",
-  "wide cinematic shot of a modern production floor, cool blue tones, atmospheric haze",
-  "editorial magazine style, high contrast, bold composition, professional lighting",
-  "isometric technical illustration style, clean lines, blueprint accents",
-  "moody dark industrial scene, single spotlight, high detail, premium feel",
+  "sleek futuristic 3D render, glossy surfaces, cool blue and white palette, soft studio lighting",
+  "minimalist high-tech product render, clean light background, subtle cyan glow accents",
+  "modern isometric tech illustration, clean vector lines, blue and white palette",
+  "cinematic wide shot of a futuristic smart factory, cool blue tones, LED accent lighting, pristine and spotless",
+  "macro render of precision engineering, polished metal and glass, cool tones, ultra crisp details",
+  "dark premium tech scene, deep navy background, glowing blue edge lighting, high-end CGI look",
+  "bright airy industrial-tech photography, daylight, modern facility, cool neutral color grading",
+  "futuristic holographic data overlays floating around machinery, clean sci-fi aesthetic",
 ];
 
 async function generateCoverImage(prompt: string, context: { title: string; titleEn?: string; tag?: string; excerpt?: string }): Promise<string | null> {
@@ -117,7 +117,7 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Professional blog cover photograph, 16:9 composition, no text, no watermark, no logo, no readable words anywhere in the image.\n${scene}` }] }],
+          contents: [{ parts: [{ text: `Modern high-tech blog cover image, 16:9 composition, no text, no watermark, no logo, no readable words anywhere in the image. Sleek futuristic technology aesthetic with cool color grading (blues, whites, subtle cyan glow) — avoid warm, vintage or yellow tones.\n${scene}` }] }],
         }),
         signal: AbortSignal.timeout(90000),
       });
