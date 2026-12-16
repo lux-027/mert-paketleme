@@ -37,7 +37,7 @@ Kurallar:
 - İçerik düz metin olsun; markdown, başlık işareti (#), HTML kullanma. Paragrafları boş satırla ayır; önemli ara başlıkları kendi satırında kalın ifade etmeden yaz (örn. "Neden Doğru Makine Seçimi Önemlidir" gibi). Yazıya canlılık katmak için uygun yerlerde 1-2 madde listesi kullan; her maddeyi kendi satırına "- " ile başlayarak yaz.
 - Türkçe içerik 500-800 kelime, İngilizcesi aynı uzunlukta olsun.
 - tag alanı yalnızca şu değerlerden biri olsun: ${BLOG_TAGS.join(", ")}
-- imagePrompt alanı İngilizce olsun; görsel yazının ANA KONUSUNU birebir göstersin (yazı dijitalleşmeyi anlatıyorsa makine üzerindeki dokunmatik panel/ekran, dozajı anlatıyorsa tartım ünitesi gibi). Spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
+- imagePrompt alanı İngilizce olsun; görsel yazının ANA KONUSUNU birebir göstersin (yazı dijitalleşmeyi anlatıyorsa makine üzerindeki dokunmatik panel/ekran, dozajı anlatıyorsa tartım ünitesi gibi). Tarifin İLK 3-5 kelimesi sahnenin ana nesnesini net söylesin (örn. "powder dosing machine with weighing hopper"). Spesifik nesne/ortam/aksiyon içeren, modern ve teknolojik görünümlü bir kapak görseli tarifi yaz (15-30 kelime). Sahne temiz, parlak ve çağdaş bir tesiste geçsin; eski/kirli/sarı atölye havası olmasın. Genel "fabrika" veya "makine" klişelerinden kaçın; yazıya özgü somut detaylar kullan (örn. dolum hunisi, tartım hücresi, konveyör, etiket ruloları, toz kontrol sistemi). Metin, logo, filigran veya marka ismi olmasın.
 - Çıktı YALNIZCA geçerli JSON olsun; başka hiçbir metin, açıklama veya kod bloğu yazma.`;
 
 type GeneratedPost = {
@@ -106,11 +106,10 @@ async function generateCoverImage(prompt: string, context: { title: string; titl
     : ["gemini-2.5-flash-image", "gemini-2.0-flash-preview-image-generation"];
   const style = COVER_STYLES[Math.floor(Math.random() * COVER_STYLES.length)];
   const scene = [
-    `Article: "${context.title}"${context.titleEn ? ` / "${context.titleEn}"` : ""}${context.tag ? ` (category: ${context.tag})` : ""}`,
-    context.excerpt ? `Summary: ${context.excerpt.slice(0, 220)}` : "",
-    `Required scene: ${prompt}`,
+    `MAIN SUBJECT — the image MUST clearly and accurately depict this scene: ${prompt}`,
+    `Related article: "${context.title}"${context.titleEn ? ` / "${context.titleEn}"` : ""}${context.tag ? ` (category: ${context.tag})` : ""}`,
     `Visual style: ${style}`,
-  ].filter(Boolean).join("\n");
+  ].join("\n");
   for (const model of models) {
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
