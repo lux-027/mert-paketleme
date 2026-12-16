@@ -75,7 +75,7 @@ export default async function PostPage({
           <p className="text-zinc-600 leading-relaxed text-lg whitespace-pre-line">{content}</p>
         </Reveal>
         <Reveal delay={150} className="mt-8">
-          <ShareMenu url={localeUrl(locale, `/blog/${post.slug}`)} title={title} subtitle={post.tag} image={absoluteUrl(post.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
+          <ShareMenu url={`${SITE_URL}/b/${post.id}`} title={title} subtitle={post.tag} image={absoluteUrl(post.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
         </Reveal>
       </div>
 

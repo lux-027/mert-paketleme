@@ -91,7 +91,7 @@ export default async function ProductDetailPage({
             >
               {dict.hero.cta2}
             </Link>
-            <ShareMenu url={canonical} title={name} subtitle={catName} image={absoluteUrl(product.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
+            <ShareMenu url={`${SITE_URL}/u/${product.id}`} title={name} subtitle={catName} image={absoluteUrl(product.image)} siteName={site.name} domain={SITE_URL.replace(/^https?:\/\//, "")} locale={locale} />
             <div className="w-full text-sm text-zinc-500 sm:w-auto">{site.phone}</div>
           </div>
         </div>
