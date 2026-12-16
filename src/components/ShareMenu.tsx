@@ -180,9 +180,9 @@ export default function ShareMenu({ url, title, siteName, locale = "tr", dark = 
       >
         <div className="bg-zinc-950 px-5 pb-4 pt-5 text-white">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15">{icons.share}</span>
-              <div>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15">{icons.share}</span>
+              <div className="min-w-0">
                 <h2 className="text-sm font-bold">{t.share}</h2>
                 <p className="truncate text-[11px] text-zinc-400">{title}</p>
               </div>
