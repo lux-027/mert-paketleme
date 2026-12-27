@@ -23,26 +23,18 @@ export default function ProductionBanner({ locale }: { locale: string }) {
     >
       <div className="relative aspect-video max-h-[340px] bg-black">
       {[1, 2, 3, 4].map((image, index) => (
-        <div key={image} aria-hidden={active !== index} className={`absolute inset-0 flex items-center justify-center transition-opacity duration-1000 motion-reduce:transition-none ${active === index ? "opacity-100" : "opacity-0"}`}>
-          <Image src={`/production-${image}.webp${image === 3 ? "?v=2" : ""}`} alt={en ? `Mert Makina production facility ${image}` : `Mert Makina üretim tesisi ${image}`} width={1376} height={768} unoptimized priority={index === 0} className="block w-auto h-auto rounded-2xl sm:rounded-3xl max-h-[86%] max-w-[86%] md:max-h-[92%] md:max-w-[92%]" />
+        <div key={image} aria-hidden={active !== index} className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${active === index ? "opacity-100" : "opacity-0"}`}>
+          <Image src={`/production-${image}.webp${image === 3 ? "?v=2" : ""}`} alt={en ? `Mert Makina production facility ${image}` : `Mert Makina üretim tesisi ${image}`} width={1376} height={768} unoptimized priority={index === 0} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       ))}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent" />
+      <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5 px-4">
+        {[0, 1, 2, 3].map((index) => (
+          <button key={index} type="button" aria-label={en ? `Show image ${index + 1}` : `${index + 1}. görseli göster`} aria-pressed={active === index} onClick={() => setActive(index)} className="flex h-6 flex-1 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-white">
+            <span className={`h-1 w-full max-w-14 rounded-full transition-colors ${active === index ? "bg-white" : "bg-white/40"}`} />
+          </button>
+        ))}
       </div>
-      <div className="relative border-t border-white/10 bg-zinc-950 px-3 py-2 sm:px-4 sm:py-3 w-full">
-        <div className="flex items-center justify-between gap-2">
-          <span aria-hidden="true" className="text-[10px] sm:text-xs font-mono text-zinc-400">0{active + 1} / 04</span>
-          <div className="flex gap-1">
-            {[0, 1, 2, 3].map((index) => (
-              <button key={index} type="button" aria-label={en ? `Show image ${index + 1}` : `${index + 1}. görseli göster`} aria-pressed={active === index} onClick={() => setActive(index)} className="flex h-8 w-10 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-white">
-                <span className={`h-0.5 w-8 rounded-full transition-colors ${active === index ? "bg-white" : "bg-white/35"}`} />
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <button type="button" aria-label={en ? "Previous image" : "Önceki görsel"} onClick={() => setActive((active + 3) % 4)} className="h-9 w-9 sm:h-11 sm:w-11 rounded-full border border-white/40 bg-black/20 hover:bg-white/20 transition-colors">←</button>
-            <button type="button" aria-label={en ? "Next image" : "Sonraki görsel"} onClick={() => setActive((active + 1) % 4)} className="h-9 w-9 sm:h-11 sm:w-11 rounded-full border border-white/40 bg-black/20 hover:bg-white/20 transition-colors">→</button>
-          </div>
-        </div>
       </div>
     </section>
     </div>
