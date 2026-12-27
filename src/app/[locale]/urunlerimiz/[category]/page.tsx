@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import { ProductCard, CategoryCard } from "@/components/Cards";
 import Reveal from "@/components/Reveal";
 import { getDict, site } from "@/lib/i18n";
-import { getCategories, getCategory, getProducts } from "@/lib/store";
+import { getCategories, getCategory, getProduct, getProducts } from "@/lib/store";
 import { breadcrumbJsonLd, faqJsonLd, localeUrl, pageMetadata } from "@/lib/seo";
 import { categoryFaqs } from "@/lib/faq";
 import Faq from "@/components/Faq";
@@ -13,7 +13,11 @@ import Faq from "@/components/Faq";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string }> }): Promise<Metadata> {
   const { locale, category } = await params;
   const cat = await getCategory(category);
-  if (!cat) return {};
+  if (!cat) {
+    const product = await getProduct(category).catch(() => undefined);
+    if (product) return pageMetadata({ locale, path: `/urunlerimiz/${category}`, title: product.name, description: product.name });
+    return {};
+  }
   const name = locale === "en" && cat.nameEn ? cat.nameEn : cat.name;
   const count = (await getProducts(cat.id)).length;
   const description =
@@ -31,7 +35,11 @@ export default async function CategoryPage({
   const { locale, category } = await params;
   const dict = getDict(locale);
   const cat = await getCategory(category);
-  if (!cat) notFound();
+  if (!cat) {
+    const product = await getProduct(category).catch(() => undefined);
+    if (product) redirect(`/${locale}/urun/${product.slug}`);
+    notFound();
+  }
   const [products, categories] = await Promise.all([getProducts(cat.id), getCategories()]);
   const others = categories.filter((c) => c.id !== cat.id);
   const name = locale === "en" && cat.nameEn ? cat.nameEn : cat.name;

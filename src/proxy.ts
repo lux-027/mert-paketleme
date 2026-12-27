@@ -10,7 +10,11 @@ const LEGACY: [RegExp, string][] = [
   [/^\/(kategori|category|categories)\/([^/]+)\/?$/i, "/tr/urunlerimiz/$2"],
   [/^\/(about|about-us|kurumsal)\/?$/i, "/tr/hakkimizda"],
   [/^\/(contact|iletisim-en)\/?$/i, "/tr/iletisim"],
-  [/^\/(mission|vision|misyon|vizyon)\/?$/i, "/tr/misyon-vizyon"],
+  [/^\/(mission|vision|misyon|vizyon|misyonumuz-vizyonumuz)\/?$/i, "/tr/misyon-vizyon"],
+  [
+    /^\/(endustri-4-0-ve-dijitallesme-gelecege-yolculuk|dunyada-ve-turkiyede-makinalar-teknolojinin-gucunun-gostergesi|vidali-paketleme-makinalari-guvenilir-ve-verimli-cozumler)\/?$/i,
+    "/tr/blog",
+  ],
 ];
 
 export default auth((request) => {
