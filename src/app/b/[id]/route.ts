@@ -6,5 +6,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const { id } = await params;
   const post = await getPostById(id).catch(() => undefined);
   const destination = post && post.status !== "draft" ? `${SITE_URL}/tr/blog/${post.slug}` : `${SITE_URL}/tr/blog`;
-  return NextResponse.redirect(destination, { status: 302 });
+  const response = NextResponse.redirect(destination, { status: 302 });
+  response.headers.set("x-robots-tag", "noindex");
+  return response;
 }
