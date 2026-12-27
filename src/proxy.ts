@@ -35,5 +35,5 @@ export default auth((request) => {
 });
 
 export const config = {
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|.*\\..*).*)", "/index.php", "/index.html"],
 };
